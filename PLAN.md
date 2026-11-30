@@ -141,7 +141,11 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - Hodiny se po startu zápasu nespouští samy (00:00, tlačítko ▶︎). Čas běží dál i při zavřené aplikaci (ověřeno zabitím procesu v simulátoru).
   - **Krok 8:** tlačítko „Ukončit zápas“ (s potvrzením) do `LiveMatchView` toolbaru → status `.finished` → souhrn → „Uložit do statistik“ (`.confirmed`, `confirmedAt`). Nahradit `MatchDetailPlaceholder`.
   - Pomalý start (~4 s bílá obrazovka) je jen Debug build v simulátoru; Release se vykreslí do ~2 s.
-- [ ] 8. `feat: add match summary and history` – ukončení, souhrn, potvrzení do statistik.
+- [x] 8. `feat: add match summary and history` – ukončení, souhrn, potvrzení do statistik.
+  - Pozn.: `Domain/MatchRecord.swift` – `MatchRecord` / `GoalRecord` (snapshot zápasu: `scores`, `outcome` .win/.draw, `advancingTeam` s `advancingTeamOverride` pro remízu v turnaji, `scorerLines(team:)`). `Match.record` v Models/Snapshots.swift. **Krok 9 má počítat statistiky z `[MatchRecord]`** (jen `status == .confirmed`).
+  - `Models/MatchLifecycle.swift`: `finish` (zastaví čas → `.finished`), `reopen` (`.finished` → `.live`), `confirm` (→ `.confirmed` + `confirmedAt`), `discard` (smaže zápas i góly).
+  - `LiveMatchView` má „Ukončit“ s potvrzením; `MatchSummaryView` (Features/Matches) – skóre, výsledek, góly, střelci G/A, sestavy, „Uložit do statistik“, menu „Pokračovat v zápase“ / „Zahodit/Smazat zápas“. `MatchesView`: `.live` → živý zápas, jinak souhrn.
+  - Turnajová remíza (výběr postupujícího) se doplní v kroku 13 do `MatchSummaryView`.
 - [ ] 9. `feat: add stats calculator and scoring table` + `test:` – kanadské bodování, řazení, skrytí archivovaných.
 - [ ] 10. `feat: add player profile stats and chemistry` + `test:`.
 - [ ] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.

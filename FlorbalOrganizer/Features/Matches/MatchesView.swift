@@ -52,7 +52,7 @@ struct MatchesView: View {
                     if match.status == .live {
                         LiveMatchView(match: match, context: modelContext)
                     } else {
-                        MatchDetailPlaceholder(match: match)
+                        MatchSummaryView(match: match)
                     }
                 }
             }
@@ -122,19 +122,6 @@ struct MatchRow: View {
             Text("\(match.score(ofTeam: index))")
                 .font(.headline.monospacedDigit())
         }
-    }
-}
-
-/// Temporary detail of a finished match until the summary screen (step 8).
-struct MatchDetailPlaceholder: View {
-    let match: Match
-
-    var body: some View {
-        ContentUnavailableView(
-            "\(match.teamNames.first ?? "") vs \(match.teamNames.last ?? "")",
-            systemImage: "sportscourt",
-            description: Text("Skóre \(match.score(ofTeam: 0)):\(match.score(ofTeam: 1)). Souhrn zápasu přijde v dalším kroku.")
-        )
     }
 }
 

@@ -78,6 +78,13 @@ final class LiveMatchModel {
         delete(last)
     }
 
+    // MARK: Lifecycle
+
+    /// Ends play (status `.finished`); the summary screen takes over.
+    func finish() {
+        MatchLifecycle.finish(match, at: now(), in: context)
+    }
+
     private func save() {
         try? context.save()
     }

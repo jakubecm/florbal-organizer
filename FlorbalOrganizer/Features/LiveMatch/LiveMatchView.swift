@@ -11,6 +11,7 @@ struct LiveMatchView: View {
     @State private var newGoalTeam: Int?
     @State private var editedGoal: Goal?
     @State private var confirmUndo = false
+    @State private var confirmFinish = false
 
     init(match: Match, context: ModelContext) {
         _model = State(initialValue: LiveMatchModel(match: match, context: context))
@@ -38,6 +39,22 @@ struct LiveMatchView: View {
                 }
                 .disabled(!model.canUndo)
             }
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            ToolbarItem(placement: .primaryAction) {
+                Button("Ukončit") { confirmFinish = true }
+                    .fontWeight(.semibold)
+            }
+        }
+        .confirmationDialog(
+            "Ukončit zápas za stavu \(model.score(0)):\(model.score(1))?",
+            isPresented: $confirmFinish,
+            titleVisibility: .visible
+        ) {
+            Button("Ukončit zápas", role: .destructive) {
+                withAnimation { model.finish() }
+            }
+        } message: {
+            Text("Čas se zastaví a zobrazí se souhrn. Do statistik se zápas započítá až po uložení.")
         }
         .confirmationDialog(undoTitle, isPresented: $confirmUndo, titleVisibility: .visible) {
             Button("Vrátit gól", role: .destructive) {

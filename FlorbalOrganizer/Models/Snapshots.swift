@@ -31,3 +31,16 @@ extension Match {
         goals.sorted { ($0.createdAt, $0.minute) < ($1.createdAt, $1.minute) }
     }
 }
+
+extension Match {
+    var record: MatchRecord {
+        MatchRecord(
+            id: id,
+            date: createdAt,
+            participants: participants.map { .init(playerID: $0.playerID, teamIndex: $0.teamIndex, isGoalie: $0.isGoalie) },
+            goals: orderedGoals.map { GoalRecord(teamIndex: $0.teamIndex, scorerID: $0.scorerID, assistID: $0.assistID, minute: $0.minute) },
+            teamCount: max(teamNames.count, 2),
+            advancingTeamOverride: winnerOverrideIndex
+        )
+    }
+}
