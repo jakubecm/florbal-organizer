@@ -13,11 +13,34 @@ struct MatchSummaryView: View {
     private var record: MatchRecord { match.record }
     private var playersByID: [UUID: Player] { Dictionary(uniqueKeysWithValues: players.map { ($0.id, $0) }) }
     private var isConfirmed: Bool { match.status == .confirmed }
+    private var isTournamentMatch: Bool { match.tournamentID != nil }
+    private var needsAdvancingChoice: Bool { isTournamentMatch && record.outcome == .draw }
 
     var body: some View {
         List {
             Section {
                 header
+            }
+
+            if needsAdvancingChoice {
+                Section {
+                    Picker("Postupuje", selection: Binding(
+                        get: { match.winnerOverrideIndex ?? -1 },
+                        set: { match.winnerOverrideIndex = $0 >= 0 ? $0 : nil; try? modelContext.save() }
+                    )) {
+                        ForEach(0..<2, id: \.self) { team in
+                            Text(teamName(team)).tag(team)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(isConfirmed)
+                } header: {
+                    Text("Kdo postupuje?")
+                } footer: {
+                    Text(isConfirmed
+                        ? "Zápas skončil remízou, postoupili \(teamName(match.winnerOverrideIndex ?? 0))."
+                        : "Zápas skončil remízou. Vyber tým, který postupuje (např. po nájezdech). Ve statistikách zůstane remíza.")
+                }
             }
 
             Section("Góly") {
@@ -76,8 +99,11 @@ struct MatchSummaryView: View {
                             withAnimation { MatchLifecycle.reopen(match, in: modelContext) }
                         }
                     }
-                    Button(isConfirmed ? "Smazat zápas" : "Zahodit zápas", systemImage: "trash", role: .destructive) {
-                        confirmDiscard = true
+                    // A confirmed tournament match is part of the bracket and cannot be deleted.
+                    if !(isConfirmed && isTournamentMatch) {
+                        Button(isConfirmed ? "Smazat zápas" : "Zahodit zápas", systemImage: "trash", role: .destructive) {
+                            confirmDiscard = true
+                        }
                     }
                 }
             }
@@ -86,12 +112,15 @@ struct MatchSummaryView: View {
             if !isConfirmed {
                 Button {
                     withAnimation { MatchLifecycle.confirm(match, in: modelContext) }
+                    // Back to the bracket, where the winner has just advanced.
+                    if isTournamentMatch { dismiss() }
                 } label: {
-                    Label("Uložit do statistik", systemImage: "checkmark.circle.fill")
+                    Label(isTournamentMatch ? "Uložit a posunout pavouka" : "Uložit do statistik", systemImage: "checkmark.circle.fill")
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(!MatchLifecycle.canConfirm(match))
                 .controlSize(.large)
                 .padding()
                 .background(.bar)
@@ -107,7 +136,9 @@ struct MatchSummaryView: View {
                 MatchLifecycle.discard(match, in: modelContext)
             }
         } message: {
-            Text(isConfirmed ? "Zápas zmizí z historie i ze statistik hráčů." : "Zápas se nezapočítá do statistik a nepůjde obnovit.")
+            Text(isConfirmed
+                ? "Zápas zmizí z historie i ze statistik hráčů."
+                : isTournamentMatch ? "Zápas se nezapočítá a v pavouku půjde odehrát znovu." : "Zápas se nezapočítá do statistik a nepůjde obnovit.")
         }
     }
 
@@ -125,6 +156,11 @@ struct MatchSummaryView: View {
             }
             Text(resultText)
                 .font(.headline)
+            if isTournamentMatch {
+                Label("Turnajový zápas", systemImage: "trophy")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             HStack(spacing: 16) {
                 Label(match.createdAt.formatted(.dateTime.day().month().year().hour().minute()), systemImage: "calendar")
                 Label(MatchClock.format(match.accumulatedSeconds), systemImage: "stopwatch")

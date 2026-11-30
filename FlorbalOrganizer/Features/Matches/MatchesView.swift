@@ -48,13 +48,7 @@ struct MatchesView: View {
                 }
             }
             .navigationDestination(for: UUID.self) { id in
-                if let match = matches.first(where: { $0.id == id }) {
-                    if match.status == .live {
-                        LiveMatchView(match: match, context: modelContext)
-                    } else {
-                        MatchSummaryView(match: match)
-                    }
-                }
+                MatchDestinationView(matchID: id)
             }
             .sheet(isPresented: $isCreating) {
                 NavigationStack {

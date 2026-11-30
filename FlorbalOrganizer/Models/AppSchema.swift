@@ -8,6 +8,7 @@ enum AppSchema {
         UserAccount.self,
         Match.self,
         Goal.self,
+        Tournament.self,
     ]
 
     @MainActor
