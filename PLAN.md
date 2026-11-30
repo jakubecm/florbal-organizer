@@ -157,7 +157,10 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
 - [x] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.
   - Pozn.: `Domain/SampleDataFactory.swift` (čisté hodnoty: 14 hráčů – 2 brankáři, 1 „oboje“; 6 týdenních zápasů s 10–14 účastníky rozdělenými balancerem; 3–10 gólů, silnější tým skóruje častěji, střelce váží střela, asistenta přihrávka, ~1/12 gólů bez střelce). `Models/SampleDataLoader.swift` ukládá jako `confirmed` zápasy. Nastavení → sekce „Data“ → „Načíst ukázková data“ (když už data existují, ptá se a data **přidá**; nahrazení = až „Smazat všechna data“ v kroku 16).
   - DEBUG `-seedDebugRoster` teď volá `SampleDataLoader` (seed 2026) + vytvoří účet „Organizátor“.
-- [ ] 12. ⚠️ `feat: add knockout bracket engine` + `test: cover bracket progression`.
+- [x] 12. ⚠️ `feat: add knockout bracket engine` + `test: cover bracket progression`.
+  - Pozn.: `Domain/BracketEngine.swift` – `BracketMatch` (id, round, slot, home/away/winner team ID, `isBye`, `matchID`, `isThirdPlace`, `isReady`, `loserTeamID`), `BracketState` (Codable; `rounds`, `thirdPlace`, `final`, `champion`, `runnerUp`, `thirdPlaceTeam`, `isFinished`, `playableMatches` – zápas o 3. místo před finále, `roundName` česky), `BracketError`.
+  - `BracketEngine.create(seededTeamIDs:includeThirdPlace:)` – pořadí = nasazení (pro náhodný los pole předem zamíchej). 3. místo jen při ≥ 4 týmech (`supportsThirdPlace`). `start(_:withMatch:in:)` naváže odehraný `Match` (jen `isReady`), `recordResult(_:winner:in:)` zapíše/opraví vítěze, `canChangeResult` – oprava jen dokud navazující zápas (i o 3. místo) nezačal.
+  - **Krok 13:** po skončení turnajového zápasu vítěz = `MatchRecord.advancingTeam` (při remíze `Match.winnerOverrideIndex` vybraný uživatelem) → `recordResult`. Index týmu v zápase mapuj na tournament team ID přes `Match.tournamentTeamIDs`.
 - [ ] 13. `feat: add tournament creation and bracket UI` – loga týmů, živé zápasy, remízy, historie.
 - [ ] 14. `feat: add rules and tips` – rules.json (vlastní texty, kategorie: Pravidla, Technika, Střelba, Přihrávky, Taktika, Brankář), odkaz IFF, test dekódování JSON.
 - [ ] 15. `feat: add stick juggling mini game`.
