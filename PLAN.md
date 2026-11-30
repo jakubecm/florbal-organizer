@@ -146,7 +146,11 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - `Models/MatchLifecycle.swift`: `finish` (zastaví čas → `.finished`), `reopen` (`.finished` → `.live`), `confirm` (→ `.confirmed` + `confirmedAt`), `discard` (smaže zápas i góly).
   - `LiveMatchView` má „Ukončit“ s potvrzením; `MatchSummaryView` (Features/Matches) – skóre, výsledek, góly, střelci G/A, sestavy, „Uložit do statistik“, menu „Pokračovat v zápase“ / „Zahodit/Smazat zápas“. `MatchesView`: `.live` → živý zápas, jinak souhrn.
   - Turnajová remíza (výběr postupujícího) se doplní v kroku 13 do `MatchSummaryView`.
-- [ ] 9. `feat: add stats calculator and scoring table` + `test:` – kanadské bodování, řazení, skrytí archivovaných.
+- [x] 9. `feat: add stats calculator and scoring table` + `test:` – kanadské bodování, řazení, skrytí archivovaných.
+  - Pozn.: `Domain/StatsCalculator.swift` – `PlayerStatLine` (Z, V/R/P, G, A, body, body/zápas), `StatSortKey` (české zkratky Hráč/Z/G/A/B/B/Z), `StatsCalculator.lines(from: [MatchRecord], playerIDs:)` a `sorted(_:by:ascending:names:)` (shoda → body ↓, góly ↓, jméno dle české kolace). Vstup jsou jen `confirmed` zápasy – view používá `@Query(filter: #Predicate<Match> { $0.statusRaw == "confirmed" })`.
+  - `StatsView` – plain List s připnutou hlavičkou, klepnutí na sloupec řadí (opakované otočí směr), menu Filtr → „Skrýt archivované“ (`@AppStorage("stats.hideArchived")`).
+  - `Features/PlayerProfile/PlayerProfileView` vznikl už tady (hlavička, dlaždice statistik, schopnosti, „Upravit“). Soupiska i Statistiky na něj navigují přes `navigationDestination(for: UUID.self)`. **Krok 10 do něj přidá jen chemii** (+ přegenerování avataru je už v editoru).
+  - DEBUG seed nově vloží i 3 potvrzené zápasy (deterministicky, `SplitMix64(seed: 2026)`).
 - [ ] 10. `feat: add player profile stats and chemistry` + `test:`.
 - [ ] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.
 - [ ] 12. ⚠️ `feat: add knockout bracket engine` + `test: cover bracket progression`.

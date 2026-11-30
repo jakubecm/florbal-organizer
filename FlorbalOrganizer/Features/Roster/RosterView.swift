@@ -36,6 +36,11 @@ struct RosterView: View {
                 }
             }
             .navigationTitle("Soupiska")
+            .navigationDestination(for: UUID.self) { id in
+                if let player = players.first(where: { $0.id == id }) {
+                    PlayerProfileView(player: player)
+                }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if !archivedPlayers.isEmpty {
@@ -69,12 +74,9 @@ struct RosterView: View {
     }
 
     private func row(for player: Player) -> some View {
-        Button {
-            editorTarget = .edit(player)
-        } label: {
+        NavigationLink(value: player.id) {
             PlayerRow(player: player, isMe: accounts.first?.linkedPlayerID == player.id)
         }
-        .tint(.primary)
         .swipeActions(edge: .trailing) {
             if PlayerDeletionPolicy.canDelete(player, in: modelContext) {
                 Button("Smazat", systemImage: "trash", role: .destructive) {

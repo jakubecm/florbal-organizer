@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 
 /// DEBUG-only helper: launching with `-seedDebugRoster` fills an empty store with an account
-/// and 12 fictional players, so screens can be checked in the simulator.
+/// 12 fictional players and 3 confirmed matches, so screens can be checked in the simulator.
 /// (`xcrun simctl launch <device> cz.florbalorganizer.FlorbalOrganizer -seedDebugRoster`)
 /// Superseded by the sample data loader in Settings (step 11).
 @MainActor
@@ -27,9 +27,34 @@ enum DebugSeeding {
             ("Karel Nováček", .field, [1, 1, 1, 2]),
             ("Lucie Sprinterka", .field, [3, 2, 3, 5]),
         ]
+        var players: [Player] = []
         for (name, role, values) in roster {
             let skills = SkillRatings(Dictionary(uniqueKeysWithValues: zip(Skill.allCases, values).map { ($0, $1) }))
-            context.insert(Player(name: name, role: role, skills: skills))
+            let player = Player(name: name, role: role, skills: skills)
+            context.insert(player)
+            players.append(player)
+        }
+
+        // Three confirmed matches (balanced split with a fixed seed) so stats screens have data.
+        var rng = SplitMix64(seed: 2026)
+        let balancer = TeamBalancer(restarts: 40)
+        for day in 0..<3 {
+            let teams = balancer.balance(players.map(\.snapshot), teamCount: 2, using: &rng)
+            let match = Match(teams: teams, names: TeamSettings.defaultNames, colorHexes: TeamSettings.defaultColors,
+                              createdAt: Date.now.addingTimeInterval(Double(day - 3) * 86_400))
+            context.insert(match)
+            for minute in stride(from: 2, through: 20, by: 3) {
+                let team = Int.random(in: 0...1, using: &rng)
+                let field = teams[team].fieldPlayers.shuffled(using: &rng)
+                let goal = Goal(teamIndex: team, scorerID: field.first?.id,
+                                assistID: Bool.random(using: &rng) ? field.dropFirst().first?.id : nil,
+                                minute: minute, createdAt: match.createdAt.addingTimeInterval(Double(minute) * 60))
+                context.insert(goal)
+                match.goals.append(goal)
+            }
+            match.accumulatedSeconds = 20 * 60
+            match.status = .confirmed
+            match.confirmedAt = match.createdAt.addingTimeInterval(1_500)
         }
         if AccountStore.current(in: context) == nil {
             context.insert(UserAccount(name: "Organizátor"))
