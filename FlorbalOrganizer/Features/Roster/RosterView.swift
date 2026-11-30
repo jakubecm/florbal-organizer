@@ -114,7 +114,7 @@ struct PlayerRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            InitialsAvatar(name: player.name, colorSeed: player.id, photoData: player.photoData, size: 44)
+            AvatarView(player: player, size: 44)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(player.name)

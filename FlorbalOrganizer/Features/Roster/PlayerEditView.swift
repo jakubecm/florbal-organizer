@@ -15,6 +15,8 @@ struct PlayerEditView: View {
     @State private var photoData: Data?
     @State private var photoItem: PhotosPickerItem?
     @State private var draftID = UUID()
+    @State private var avatarStyle: AvatarStyle = .defaultPlayer
+    @State private var avatarSeed = ""
     @State private var didLoad = false
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -26,7 +28,14 @@ struct PlayerEditView: View {
                     HStack {
                         Spacer()
                         VStack(spacing: 12) {
-                            InitialsAvatar(name: trimmedName, colorSeed: player?.id ?? draftID, photoData: photoData, size: 96)
+                            AvatarView(
+                                name: trimmedName,
+                                colorSeed: player?.id ?? draftID,
+                                photoData: photoData,
+                                style: avatarStyle,
+                                seed: avatarSeed,
+                                size: 96
+                            )
                             HStack(spacing: 16) {
                                 PhotosPicker(selection: $photoItem, matching: .images) {
                                     Text(photoData == nil ? "Vybrat fotku" : "Změnit fotku")
@@ -42,6 +51,10 @@ struct PlayerEditView: View {
                     }
                 }
                 .listRowBackground(Color.clear)
+
+                if photoData == nil {
+                    avatarSection
+                }
 
                 Section("Jméno") {
                     TextField("Jméno a příjmení", text: $name)
@@ -92,6 +105,41 @@ struct PlayerEditView: View {
         }
     }
 
+    private var avatarSection: some View {
+        Section {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(AvatarStyle.playerStyles) { style in
+                        Button {
+                            avatarStyle = style
+                        } label: {
+                            VStack(spacing: 6) {
+                                AvatarView(name: trimmedName, colorSeed: player?.id ?? draftID, style: style, seed: avatarSeed, size: 56)
+                                    .overlay {
+                                        Circle().strokeBorder(Color.accentColor, lineWidth: style == avatarStyle ? 3 : 0)
+                                    }
+                                Text(style.displayName)
+                                    .font(.caption2)
+                                    .foregroundStyle(style == avatarStyle ? Color.accentColor : .secondary)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Styl \(style.displayName)")
+                        .accessibilityAddTraits(style == avatarStyle ? .isSelected : [])
+                    }
+                }
+                .padding(.vertical, 4)
+            }
+            Button("Přegenerovat avatar", systemImage: "arrow.triangle.2.circlepath") {
+                avatarSeed = UUID().uuidString
+            }
+        } header: {
+            Text("Avatar")
+        } footer: {
+            Text("Bez vlastní fotky se použije vygenerovaný avatar. Bez internetu se zobrazí iniciály.")
+        }
+    }
+
     private func binding(for skill: Skill) -> Binding<Int> {
         Binding(get: { skills[skill] }, set: { skills[skill] = $0 })
     }
@@ -101,12 +149,15 @@ struct PlayerEditView: View {
         didLoad = true
         guard let player else {
             skills = .defaultForNewPlayer
+            avatarSeed = draftID.uuidString
             return
         }
         name = player.name
         role = player.role
         skills = player.skills
         photoData = player.photoData
+        avatarStyle = player.avatar
+        avatarSeed = player.avatarSeed
     }
 
     private func loadPhoto(from item: PhotosPickerItem?) async {
@@ -120,8 +171,18 @@ struct PlayerEditView: View {
             player.role = role
             player.skills = skills
             player.photoData = photoData
+            player.avatar = avatarStyle
+            player.avatarSeed = avatarSeed
         } else {
-            let newPlayer = Player(id: draftID, name: trimmedName, role: role, skills: skills, photoData: photoData)
+            let newPlayer = Player(
+                id: draftID,
+                name: trimmedName,
+                role: role,
+                skills: skills,
+                photoData: photoData,
+                avatarStyle: avatarStyle.rawValue,
+                avatarSeed: avatarSeed
+            )
             modelContext.insert(newPlayer)
         }
         dismiss()

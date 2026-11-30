@@ -121,7 +121,10 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
 - [x] 3. `feat: add local account onboarding` – UserAccount, onboarding, propojení s hráčem, základ Nastavení (úprava účtu).
   - Pozn.: `AccountStore` (Models) ukládá jediný účet; `AccountPlayerLink` = `.none` / `.existing(id)` / `.createNew` (nový hráč se `SkillRatings.defaultForNewPlayer`). Sdílený formulář `AccountFormSections` (Onboarding) používá i `AccountEditView` (Settings). `RootView` přepíná onboarding ↔ `MainTabView` podle existence účtu. Soupiska zobrazuje u propojeného hráče štítek „Já“.
   - **Testy se SwiftData:** `ModelContainer` musí žít déle než jeho `mainContext` (drž ho v property testu), jinak SwiftData spadne na `EXC_BREAKPOINT`.
-- [ ] 4. `feat: add DiceBear avatar service with offline cache` + `test:` mock testy – AvatarView, výběr stylu, přegenerování v úpravě hráče. *(střední: concurrency/actor, Swift 6 strict concurrency)*
+- [x] 4. `feat: add DiceBear avatar service with offline cache` + `test:` mock testy – AvatarView, výběr stylu, přegenerování v úpravě hráče. *(střední: concurrency/actor, Swift 6 strict concurrency)*
+  - Pozn.: `Services/`: `AvatarStyle` (styly + atribuce), `DiceBearAPI` (URL, `size=256`), `HTTPClient` + `URLSessionHTTPClient`, `AvatarRequestQueue` (actor: rozestup 200 ms, retry 429 s `Retry-After` / backoff 1-2-4 s, retry 5xx a přechodných `URLError`), `AvatarCache` (actor, Application Support/Avatars + paměť, `removeAll()` pro mazání dat), `AvatarRepository.shared` (cache-first, sdílené běžící stažení, kontrola PNG signatury). `Shared/AvatarView` (fotka → DiceBear → iniciály) bere provider z `@Environment(\.avatarProvider)`; `AvatarView(player:)`.
+  - Pro loga týmů v turnaji (krok 13) použij `AvatarView(name:colorSeed:style: .teamLogo, seed: team.id.uuidString)`.
+  - `xcodebuild test` přeinstaluje aplikaci v simulátoru a smaže její data – po testech se znovu ukáže onboarding.
 - [ ] 5. ⚠️ `feat: add team balancing engine` + `test: cover team balancing`.
 - [ ] 6. `feat: add match setup with balanced teams` – výběr účastníků, síla týmů, přesuny, Zamíchat, výchozí názvy/barvy týmů v Nastavení.
 - [ ] 7. ⚠️ `feat: add live match screen` – góly, střelec/asistent, stopky, undo/úprava, persistence rozehraného zápasu, idle timer. *(architektonicky citlivé: znovupoužití v turnaji, obnova stavu)*

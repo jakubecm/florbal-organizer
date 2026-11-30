@@ -20,20 +20,31 @@ final class Player {
         skills: SkillRatings = SkillRatings(),
         photoData: Data? = nil,
         avatarStyle: String = Player.defaultAvatarStyle,
+        avatarSeed: String? = nil,
         createdAt: Date = .now
     ) {
         self.id = id
         self.name = name
         self.photoData = photoData
         self.avatarStyle = avatarStyle
-        self.avatarSeed = id.uuidString
+        self.avatarSeed = avatarSeed ?? id.uuidString
         self.roleRaw = role.rawValue
         self.skillValues = skills.values
         self.isArchived = false
         self.createdAt = createdAt
     }
 
-    static let defaultAvatarStyle = "notionists"
+    static let defaultAvatarStyle = AvatarStyle.defaultPlayer.rawValue
+
+    var avatar: AvatarStyle {
+        get { AvatarStyle(rawValue: avatarStyle) ?? .defaultPlayer }
+        set { avatarStyle = newValue.rawValue }
+    }
+
+    /// Picks a new random seed so DiceBear generates a different avatar.
+    func regenerateAvatarSeed() {
+        avatarSeed = UUID().uuidString
+    }
 
     var role: PlayerRole {
         get { PlayerRole(rawValue: roleRaw) ?? .field }
