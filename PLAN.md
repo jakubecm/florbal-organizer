@@ -1,0 +1,143 @@
+# Florbal Organizer – plán implementace
+
+## Kontext
+Semestrální projekt: lokální iOS aplikace pro organizátora amatérského florbalu (soupiska, vyrovnané týmy, živý zápis zápasu, statistiky a chemie hráčů, vyřazovací turnaj, pravidla, minihra). Plán musí být samonosný: implementaci může dělat jiný model nebo nová relace bez dalšího kontextu. Kroky označené **⚠️ NÁROČNÉ** jsou algoritmicky/architektonicky citlivé, ty má dělat silnější model a pečlivě testovat.
+
+## Ověřené prostředí (2026-11-30)
+- Xcode 27.2 (27B52), Swift 6.4.2, runtime iOS 27.2.
+- Simulátor pro build/testy/screenshoty: **iPhone 18 Pro** (`549F8202-A996-41DB-85CE-B366668980BA`).
+- Homebrew ano, `gh` nainstalovaný, ale **nepřihlášený** → uživatel spustí `gh auth login`. GitHub connector se nepřipojil → používáme `gh`.
+- XcodeGen chybí → schváleno `brew install xcodegen`.
+- DiceBear: aktuální HTTP API **11.x**, `https://api.dicebear.com/11.x/<style>/png?seed=<seed>&size=<n>` (PNG max 256 px), limit **10 req/s pro PNG**, nad limitem HTTP 429. Zdarma pro nekomerční použití.
+- Pravidla: IFF `https://inside.floorball.sport/governance/rules-of-the-game/` (edice platná od 1. 7. 2026, existují i pravidla 3v3). Web ceskyflorbal.cz vracel 403 – při implementaci zkusit znovu v prohlížeči, jinak odkazovat jen na IFF.
+
+## Rozhodnutí
+- iOS 27.0+, **jen iPhone, portrait**. Kód + commity anglicky, UI česky (development region `cs`, texty přímo v kódu česky, bez lokalizačních souborů).
+- Brankář **nemá vlastní hodnocení** – jen se rozděluje po jednom do týmů, do síly týmu se nepočítá.
+- Čas zápasu: **stopky nahoru s pauzou**, bez pevné délky.
+- Repozitář: veřejný `florbal-organizer`, větev `main`.
+- `.xcodeproj` se **necommituje** (generuje se `xcodegen generate`), README to vysvětlí.
+- Hráče/týmy v zápasech a gólech ukládáme jako **UUID**, ne SwiftData relace → jednoduché čisté výpočty, žádné kaskádové problémy.
+- Navigace: 5 karet dle zadání (Zápasy, Turnaj, Statistiky, Soupiska, Více → Pravidla a tipy, Minihra, Nastavení). Tab API z iOS 18+ (`TabView { Tab(...) }`).
+- Projekt nebude v dočasné složce: před prvním souborem si uživatel vybere složku (`request_directory`), tam `git init`.
+
+## Architektura
+SwiftUI + SwiftData, `@Observable` view modely jen tam, kde je stav složitější (nastavení zápasu, živý zápas). Tři vrstvy:
+
+1. **Domain** (čisté Swift typy, `Sendable`, bez SwiftUI/SwiftData importu) – testované Swift Testing:
+   - `TeamBalancer`, `BracketEngine`, `StatsCalculator`, `ChemistryCalculator`, `SampleDataFactory` (generuje hodnoty).
+   - Vstupy jsou hodnotové snapshoty (`PlayerSnapshot`, `MatchRecord`, `GoalRecord`), mapování z SwiftData modelů dělá tenký adaptér `Models/Snapshots.swift`.
+   - Náhoda přes injektovaný `RandomNumberGenerator` (v testech seedovaný `SplitMix64`).
+2. **Persistence** (SwiftData `@Model`).
+3. **Services**: `AvatarProviding` protokol + `DiceBearAvatarService` + `AvatarCache` (actor) + `AvatarRequestQueue` (actor). V testech `MockAvatarProvider` / `MockHTTPClient`.
+
+### Struktura souborů
+```
+project.yml
+FlorbalOrganizer/
+  App/            FlorbalOrganizerApp.swift, RootView.swift (onboarding vs. tabs), AppTab.swift
+  Models/         Player.swift, Skill.swift, PlayerRole.swift, UserAccount.swift, Match.swift,
+                  Goal.swift, Tournament.swift, TeamSettings.swift, Snapshots.swift
+  Domain/         TeamBalancer.swift, BracketEngine.swift, StatsCalculator.swift,
+                  ChemistryCalculator.swift, SeededRandom.swift, SampleDataFactory.swift
+  Services/       AvatarProviding.swift, DiceBearAvatarService.swift, AvatarCache.swift,
+                  AvatarRequestQueue.swift, ImageDownscaler.swift, RulesRepository.swift
+  Features/
+    Onboarding/ Roster/ PlayerProfile/ Matches/ LiveMatch/ Stats/ Tournament/
+    More/ Rules/ MiniGame/ Settings/
+  Shared/         AvatarView.swift, TeamColor.swift, StrengthBar.swift, ColorHex.swift
+  Resources/      Assets.xcassets (AppIcon, AccentColor), rules.json
+FlorbalOrganizerTests/   TeamBalancerTests, BracketEngineTests, StatsCalculatorTests,
+                         ChemistryCalculatorTests, AvatarServiceTests, RulesJSONTests
+```
+
+## Datový model (SwiftData)
+- **`Skill`** (enum `String`, `CaseIterable`): `shooting`, `passing`, `technique`, `speed` + `displayName` česky. **Rozšiřitelnost**: hráč ukládá `skills: [String: Int]` (klíč = rawValue); chybějící klíč = 0. Nová schopnost = nový case, žádná migrace.
+- **`PlayerRole`**: `field`, `goalie`, `both`.
+- **`Player`**: `id: UUID` (unique), `name`, `photoData: Data?` (JPEG, zmenšené na max 512 px), `avatarStyle: String`, `avatarSeed: String` (výchozí `id.uuidString`; přegenerování = nový UUID string), `roleRaw`, `skills`, `isArchived`, `createdAt`. Computed `totalSkill`.
+- **`UserAccount`**: `name`, `photoData?`, `linkedPlayerID: UUID?`. Existence = onboarding hotový.
+- **`Match`**: `id`, `createdAt`, `statusRaw` (`live`, `finished`, `confirmed`), `teamNames: [String]` (2), `teamColorHexes: [String]`, `participants: [Participant]` (Codable struct `playerID, teamIndex, isGoalie`), `accumulatedSeconds: Double`, `runningSince: Date?`, `goals` (relace na `Goal`, cascade), `tournamentID: UUID?`, `bracketMatchID: UUID?`, `tournamentTeamIDs: [UUID]?`, `winnerOverrideIndex: Int?` (remíza v turnaji).
+- **`Goal`**: `id`, `teamIndex`, `scorerID: UUID?`, `assistID: UUID?`, `minute: Int`, `createdAt`.
+- **`Tournament`**: `id`, `name`, `createdAt`, `statusRaw` (`active`, `finished`), `hasThirdPlace`, `teams: [TournamentTeam]` (Codable: `id, name, colorHex, playerIDs, goalieIDs`), `bracket: BracketState` (Codable z `BracketEngine`), `winnerTeamID?`.
+- Statistiky **nikdy neukládáme** – počítají se z `Match` se statusem `confirmed` + jejich `Goal`.
+- Výchozí názvy/barvy týmů (Žlutí `#F5C518`, Barevní `#7B3FE4`) v `@AppStorage` (`TeamSettings`).
+- Mazání hráče: pokud je v participants nějakého `confirmed`/`live` zápasu → jen archivace; jinak hard delete.
+
+## Algoritmy
+
+### ⚠️ NÁROČNÉ: `TeamBalancer`
+API: `func balance(players: [PlayerSnapshot], teamCount: Int, using rng: inout some RandomNumberGenerator) -> [[PlayerSnapshot]]` + `func alternatives(..., count: Int)` pro „Zamíchat“ + `func strength(of team:) -> TeamStrength` (total + per-skill).
+1. **Brankáři**: kandidáti = role `goalie` (přednost), pak `both`. Vyber `min(teamCount, kandidáti)` brankářů (náhodně mezi rovnocennými), každému týmu max 1. Brankář do síly týmu nepřispívá (počítá se ale do velikosti týmu). Nadbyteční čistí brankáři a nevybraní `both` se vyvažují jako hráči v poli podle svých polních schopností. Týmy bez brankáře → UI varování „Tým nemá brankáře“.
+2. **Velikosti**: `n / teamCount`, prvních `n % teamCount` týmů o 1 větší (rozdíl ≤ 1, včetně brankářů – tým s brankářem tedy dostane o pole méně, pokud brankáři nejsou ve všech týmech).
+3. **Cena** = `W_total * (max−min součtu)` + `Σ_skill W_skill * (max−min skill součtu)`, kde `W_total = 3`, `W_skill = 1`. Hard constraint velikostí.
+4. **Hledání**: K = 300 restartů; každý = randomizovaný greedy (seřazení podle total sestupně s náhodným tie-breakem/šumem ±0.5, přiřazení do nejslabšího týmu s volnou kapacitou) → lokální search: zkoušej všechny výměny dvojic hráčů v poli mezi týmy, beri nejlepší zlepšení, dokud se zlepšuje.
+5. **Zamíchat**: drž pool řešení s cenou ≤ `best + tolerance` (tolerance = 1), deduplikuj kanonickou formou (množiny ID, nezávislé na pořadí týmů), vrať jiné než aktuální; když jiné není, vrať to s nejbližší vyšší cenou.
+6. Ruční přesun v UI: přepočet `strength` okamžitě (čistá funkce), constraint velikostí se při ručním přesunu nevynucuje, jen se zobrazí rozdíl.
+Testy: 0/1/2/3+ brankářů, `both` hráči, N = 2..6, lichý počet, rozdíl velikostí ≤ 1, deterministický výsledek se seedem, výsledek u jasného případu optimální (např. 4 hráči 5,5,1,1 → 6/6), Zamíchat vrací odlišný rozklad, prázdný vstup, méně hráčů než týmů.
+
+### ⚠️ NÁROČNÉ: `BracketEngine`
+- `BracketState`: `rounds: [[BracketMatch]]`, `thirdPlace: BracketMatch?`. `BracketMatch`: `id`, `round`, `slot`, `homeTeamID?`, `awayTeamID?`, `winnerTeamID?`, `isBye`, `matchID: UUID?`.
+- Vytvoření: `P` = nejbližší mocnina 2 ≥ N, `byes = P − N`. Pořadí nasazení = náhodné (týmy jsou vyvážené), standardní rozmístění seedů (1 vs P, … rekurzivně), byes dostávají nejvyšší seedy → soupeř „volný los“, vítěz okamžitě postupuje (bye nikdy proti bye).
+- `recordResult(bracketMatchID, winner)` → vítěz do `(round+1, slot/2)`, pozice `slot%2`; poražení semifinalisté do zápasu o 3. místo (pokud zapnuto). Po finále (a případně o 3. místo) → turnaj hotový.
+- Oprava výsledku: povolit jen pokud navazující zápas ještě nezačal (`matchID == nil`).
+- N = 2 → jen finále, zápas o 3. místo nedává smysl (vypnout). N = 3 → 1 bye.
+Testy: N = 2,3,4,5,6,8; počet byes; postup; 3. místo; dokončení turnaje; zákaz opravy po začátku navazujícího zápasu.
+
+### `StatsCalculator` + `ChemistryCalculator` (střední náročnost)
+- Vstup: `[MatchRecord]` (jen confirmed; participants, goals, výsledek – u turnaje s remízou `winnerOverrideIndex` se pro W/D/L počítá jako remíza, v pavouku postupuje vybraný).
+- Řádek hráče: zápasy, V/R/P, góly, asistence, body, body/zápas (0 když 0 zápasů). Řazení: body ↓, góly ↓, jméno; libovolný sloupec přes `SortKey`.
+- Chemie: `topAssistersTo(player)` (kdo mu nahrává), `topAssistedBy(player)` (komu nahrává), `bestWinRatePartners(player, minGames: 3)` (spoluhráči ve stejném týmu, % výher, tie-break počet zápasů).
+Testy na ručně spočítané dataset.
+
+## Avatary (DiceBear)
+- `protocol AvatarProviding: Sendable { func image(style: AvatarStyle, seed: String, size: Int) async throws -> Data }`.
+- `HTTPClient` protokol (wrapper `URLSession.data(for:)`) → mock v testech.
+- `AvatarRequestQueue` (actor): max ~5 req/s, sériově; na 429 respektuj `Retry-After`, jinak exponenciální backoff 1 s, 2 s, 4 s, max 3 pokusy.
+- `AvatarCache` (actor): soubory v `Application Support/Avatars/<style>-<seed>-<size>.png` (ne Caches – musí fungovat offline). In-memory `NSCache` navrch.
+- `AvatarView`: vlastní fotka → cache → stáhnout → fallback **iniciály** na barevném kruhu (barva z hashe ID).
+- Styly hráčů (CC0, ověřit na dicebear.com/licenses při implementaci): `notionists` (výchozí), `lorelei`, `open-peeps`, `thumbs`, `pixel-art`. Logo týmů: `shapes` (CC0). Atribuce v Nastavení i README: „Avatary generuje DiceBear (dicebear.com). Styly: Notionists – remix Notionists od Zoish, Lorelei – remix od Lisa Wischofsky, Open Peeps – remix od Pablo Stanley (CC0 1.0); Thumbs, Pixel Art, Shapes – DiceBear (CC0 1.0).“
+- Testy: správná URL, retry po 429, cache hit nevolá síť, chyba → throw.
+
+## Obrazovky (stručně)
+- **Onboarding**: jméno, volitelná fotka (PhotosPicker + `ImageDownscaler`), volitelně „To jsem já“ (výběr hráče nebo vytvoření hráče se stejným jménem).
+- **Soupiska**: seznam (aktivní / archivovaní), přidání/úprava (jméno, fotka, role, Stepper/segment 0–5 pro každý `Skill.allCases`), swipe archivovat/smazat dle pravidla výše.
+- **Profil hráče**: avatar (přegenerovat, výběr stylu), schopnosti, statistiky, chemie.
+- **Zápasy**: historie (confirmed + rozehraný nahoře „Pokračovat“), „Nový zápas“ → výběr účastníků → `MatchSetupView` (2 sloupce, síla celkem + per-skill bar, drag/tap přesun, „Zamíchat“) → „Začít“.
+- **Živý zápas** (`LiveMatchView`, sdílený pro turnaj): velké skóre, tlačítka „Gól“ v barvách týmů, stopky Start/Pauza, sheet výběru střelce (volitelný) + asistenta (volitelný, ne střelec), seznam gólů s úpravou/smazáním, „Vrátit poslední gól“, `isIdleTimerDisabled = true` po dobu zobrazení, každá změna hned uložena do SwiftData (přežije zabití aplikace; čas = `accumulatedSeconds + now − runningSince`). „Ukončit“ s potvrzením → souhrn → „Uložit do statistik“ (status `confirmed`); u turnaje s remízou výběr postupujícího.
+- **Statistiky**: tabulka (Grid/`Table` se sortovatelnými sloupci; na iPhonu vlastní header s tapem na sloupec), přepínač „Skrýt archivované“, tap → profil.
+- **Turnaj**: aktivní turnaj / historie; založení (účastníci, počet týmů, náhled „N týmů po ~k“, balancer, ruční úpravy, názvy, barvy, logo `shapes` se seed = team ID, přepínač o 3. místo) → pavouk (horizontální ScrollView s koly) → tap na zápas → `LiveMatchView`. Historie: vítěz + read-only pavouk.
+- **Více**: Pravidla a tipy (kategorie z `rules.json` → detail, odkaz na oficiální pravidla), Minihra, Nastavení.
+- **Minihra** (SpriteKit v `SpriteView`): hokejka = `SKShapeNode` (kreslená v kódu) ovládaná tahem (x volně, y ve spodní třetině), míček s fyzikou (restituce ~0.8), počítání dotyků přes `SKPhysicsContactDelegate` s cooldownem 0.15 s, pád pod spodní hranu = konec. Obtížnost: každých 5 dotyků gravitace +10 %, čepel hokejky −5 % (min. limit). Nejlepší skóre `@AppStorage`.
+- **Nastavení**: názvy+barvy dvou týmů (ColorPicker → hex), úprava účtu, „Načíst ukázková data“ (14 smyšlených hráčů, 2–3 brankáři, 1 `both`, ~6 confirmed zápasů s góly; když data existují, potvrzení), „Smazat všechna data“ (potvrzení, smaže modely i avatar cache, vrátí na onboarding), O aplikaci + atribuce DiceBear.
+
+## Pořadí feature = pořadí commitů
+Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé feature `git push`. Po UI feature screenshot ze simulátoru pro kontrolu.
+
+- [ ] 0. Uživatel: `gh auth login` (zbývá). ✅ složka projektu `~/Desktop/floorballer`, ✅ XcodeGen 2.49.0.
+- [x] 1. `chore: scaffold Xcode project with XcodeGen` – project.yml (app + test target, iOS 27.0, iPhone, cs), .gitignore, prázdný TabView s 5 kartami, `docs: add PLAN.md and CLAUDE.md`. `gh repo create florbal-organizer --public --source . --push`.
+- [ ] 2. `feat: add player model and roster` – Skill/Role/Player, seznam, přidání/úprava, archivace.
+- [ ] 3. `feat: add local account onboarding` – UserAccount, onboarding, propojení s hráčem, základ Nastavení (úprava účtu).
+- [ ] 4. `feat: add DiceBear avatar service with offline cache` + `test:` mock testy – AvatarView, výběr stylu, přegenerování v úpravě hráče. *(střední: concurrency/actor, Swift 6 strict concurrency)*
+- [ ] 5. ⚠️ `feat: add team balancing engine` + `test: cover team balancing`.
+- [ ] 6. `feat: add match setup with balanced teams` – výběr účastníků, síla týmů, přesuny, Zamíchat, výchozí názvy/barvy týmů v Nastavení.
+- [ ] 7. ⚠️ `feat: add live match screen` – góly, střelec/asistent, stopky, undo/úprava, persistence rozehraného zápasu, idle timer. *(architektonicky citlivé: znovupoužití v turnaji, obnova stavu)*
+- [ ] 8. `feat: add match summary and history` – ukončení, souhrn, potvrzení do statistik.
+- [ ] 9. `feat: add stats calculator and scoring table` + `test:` – kanadské bodování, řazení, skrytí archivovaných.
+- [ ] 10. `feat: add player profile stats and chemistry` + `test:`.
+- [ ] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.
+- [ ] 12. ⚠️ `feat: add knockout bracket engine` + `test: cover bracket progression`.
+- [ ] 13. `feat: add tournament creation and bracket UI` – loga týmů, živé zápasy, remízy, historie.
+- [ ] 14. `feat: add rules and tips` – rules.json (vlastní texty, kategorie: Pravidla, Technika, Střelba, Přihrávky, Taktika, Brankář), odkaz IFF, test dekódování JSON.
+- [ ] 15. `feat: add stick juggling mini game`.
+- [ ] 16. `feat: complete settings` – smazání dat, O aplikaci, atribuce.
+- [ ] 17. `style:`/`fix:` průchod tmavým režimem a drobnostmi.
+- [ ] 18. `docs: add README with screenshots` – popis, požadavky, `brew install xcodegen && xcodegen generate`, spuštění, atribuce, `docs/screenshots/*.png` (světlý i tmavý).
+
+## Verifikace
+- Generování: `xcodegen generate`
+- Testy: `xcodebuild test -project FlorbalOrganizer.xcodeproj -scheme FlorbalOrganizer -destination 'platform=iOS Simulator,id=549F8202-A996-41DB-85CE-B366668980BA' -quiet`
+- Spuštění: build + `mcp__Claude_Code_iOS_Simulator__control` (`attach`, `launch`, `screenshot`), u UI feature kontrola ve světlém i tmavém režimu (`set_appearance`).
+- End-to-end scénář před README: onboarding → ukázková data → nový zápas (10 hráčů) → 3 góly, undo, úprava → zabít app uprostřed zápasu → pokračovat → uložit → statistiky/profil/chemie → turnaj 5 týmů (bye) s remízou → vítěz v historii → minihra → smazat data.
+
+## Po schválení
+Uložit tento plán (s checklistem) do `PLAN.md` a konvence do `CLAUDE.md` (architektura vrstev, pravidlo „Domain bez UI importů“, Conventional Commits, build+test před commitem, push po feature, UI česky/kód anglicky, UUID místo relací, statistiky jen z událostí, iPhone 18 Pro simulátor, příkazy výše, označení ⚠️ kroků).
