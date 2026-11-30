@@ -175,7 +175,8 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - Dialogy v Nastavení jsou `.alert` / jeden `.confirmationDialog` – víc `confirmationDialog` na jednom view se pere.
 - [x] 17. `style:`/`fix:` průchod tmavým režimem a drobnostmi.
   - Hotovo: ikona aplikace (generuje `scripts/generate-app-icon.swift` přes CoreGraphics), `CzechPlural` (1 / 2–4 / 5+) + testy, oprava tvarů („5 týmů“, „dotyky“), červená ikona mazání dat, odstraněn `PlaceholderView`, build bez varování (Sendable u `PhotosPicker`, nepoužitý výsledek `withAnimation`). Ověřeno v tmavém režimu: onboarding, statistiky, nastavení, turnaj; souhrn turnajového zápasu se po uložení sám vrátí na pavouka.
-- [ ] 18. `docs: add README with screenshots` – popis, požadavky, `brew install xcodegen && xcodegen generate`, spuštění, atribuce, `docs/screenshots/*.png` (světlý i tmavý).
+- [x] 18. `docs: add README with screenshots` – popis, požadavky, `brew install xcodegen && xcodegen generate`, spuštění, atribuce, `docs/screenshots/*.png` (světlý i tmavý).
+  - Hotovo: README (česky) s funkcemi, požadavky, spuštěním, architekturou a atribucí; 10 obrazovek × světlý/tmavý v `docs/screenshots/` (603 px, status bar 9:41 přes `simctl status_bar`). Při focení nalezena a opravena chyba: avatar v řádku seznamu mohl zůstat na iniciálách po zrušení načítací úlohy → `AvatarImageMemo` (sdílená paměť dekódovaných avatarů na main actoru).
 
 ## Verifikace
 - Generování: `xcodegen generate`
