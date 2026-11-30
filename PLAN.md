@@ -113,9 +113,11 @@ Testy na ručně spočítané dataset.
 ## Pořadí feature = pořadí commitů
 Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé feature `git push`. Po UI feature screenshot ze simulátoru pro kontrolu.
 
-- [ ] 0. Uživatel: `gh auth login` (zbývá). ✅ složka projektu `~/Desktop/floorballer`, ✅ XcodeGen 2.49.0.
+- [x] 0. Prostředí: složka `~/Desktop/floorballer`, XcodeGen 2.49.0, `gh` přihlášený, repo https://github.com/jakubecm/florbal-organizer (credential helper `gh` nastavený lokálně v repu).
 - [x] 1. `chore: scaffold Xcode project with XcodeGen` – project.yml (app + test target, iOS 27.0, iPhone, cs), .gitignore, prázdný TabView s 5 kartami, `docs: add PLAN.md and CLAUDE.md`. `gh repo create florbal-organizer --public --source . --push`.
-- [ ] 2. `feat: add player model and roster` – Skill/Role/Player, seznam, přidání/úprava, archivace.
+- [x] 2. `feat: add player model and roster` – Skill/Role/Player, seznam, přidání/úprava, archivace.
+  - Pozn.: `Skill`, `SkillRatings`, `PlayerRole`, `NameFormatting` jsou čisté typy v `Domain/` (používá je balancer). `Player.skillValues: [String: Int]` + computed `skills: SkillRatings`. `InitialsAvatar` (Shared) je zatím jediný avatar – v kroku 4 ho obalí `AvatarView`. Tap na hráče zatím otevírá `PlayerEditView`; v kroku 10 nahradit profilem.
+  - **TODO pro krok 7:** doplnit `PlayerDeletionPolicy.canDelete` (Features/Roster) – vrátit `false`, pokud je hráč v participants jakéhokoli zápasu.
 - [ ] 3. `feat: add local account onboarding` – UserAccount, onboarding, propojení s hráčem, základ Nastavení (úprava účtu).
 - [ ] 4. `feat: add DiceBear avatar service with offline cache` + `test:` mock testy – AvatarView, výběr stylu, přegenerování v úpravě hráče. *(střední: concurrency/actor, Swift 6 strict concurrency)*
 - [ ] 5. ⚠️ `feat: add team balancing engine` + `test: cover team balancing`.
