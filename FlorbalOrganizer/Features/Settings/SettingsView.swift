@@ -1,13 +1,15 @@
 import SwiftData
 import SwiftUI
 
-/// App settings. Data reset and about are added in step 16.
+/// App settings: account, default teams, data (sample data, reset) and about with attributions.
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \UserAccount.createdAt) private var accounts: [UserAccount]
     @Query private var players: [Player]
     @State private var confirmSampleData = false
     @State private var loadedSample: SampleDataLoader.Result?
+    @State private var confirmDeleteAll = false
+    @State private var deleteFailed = false
 
     var body: some View {
         Form {
@@ -45,17 +47,31 @@ struct SettingsView: View {
                         loadSampleData()
                     }
                 }
+                Button("Smazat všechna data", systemImage: "trash", role: .destructive) {
+                    confirmDeleteAll = true
+                }
             } header: {
                 Text("Data")
             } footer: {
-                Text("\(SampleDataFactory.roster.count) smyšlených hráčů a několik odehraných zápasů pro vyzkoušení aplikace.")
+                Text("Ukázková data přidají \(SampleDataFactory.roster.count) smyšlených hráčů a několik odehraných zápasů. Smazání odstraní hráče, zápasy, turnaje, statistiky, účet i stažené avatary.")
             }
+
+            AboutSection()
         }
         .navigationTitle("Nastavení")
         .confirmationDialog("Přidat ukázková data?", isPresented: $confirmSampleData, titleVisibility: .visible) {
             Button("Přidat ukázková data") { loadSampleData() }
         } message: {
             Text("Ukázkoví hráči a zápasy se přidají ke stávajícím datům a započítají se do statistik.")
+        }
+        .alert("Smazat všechna data?", isPresented: $confirmDeleteAll) {
+            Button("Smazat vše", role: .destructive) { deleteAll() }
+            Button("Zrušit", role: .cancel) {}
+        } message: {
+            Text("Hráči, zápasy, turnaje, statistiky i tvůj účet se nevratně smažou a aplikace se vrátí na úvodní obrazovku.")
+        }
+        .alert("Data se nepodařilo smazat", isPresented: $deleteFailed) {
+            Button("OK", role: .cancel) {}
         }
         .alert(
             "Ukázková data načtena",
@@ -65,6 +81,16 @@ struct SettingsView: View {
         } message: {
             if let loadedSample {
                 Text("Přidáno \(loadedSample.players) hráčů a \(loadedSample.matches) uložených zápasů.")
+            }
+        }
+    }
+
+    private func deleteAll() {
+        Task {
+            do {
+                try await DataReset.deleteAll(in: modelContext)
+            } catch {
+                deleteFailed = true
             }
         }
     }

@@ -170,7 +170,9 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - Pozn.: `Resources/rules.json` (6 kategorií po 4–6 položkách, `officialLinks`), `Domain/RulesBook.swift` (Codable), `Services/RulesRepository.load(from:)`, `Features/Rules/RulesView` + `RulesCategoryView` (Více → Pravidla a tipy). Oficiální odkazy: Český florbal https://www.ceskyflorbal.cz/document/?root=31 (pravidla edice 2026, ověřeno v prohlížeči 30. 11. 2026) a IFF https://inside.floorball.sport/governance/rules-of-the-game/.
 - [x] 15. `feat: add stick juggling mini game`.
   - Pozn.: `Domain/JuggleRules.swift` (úroveň po 5 dotycích, gravitace +10 %/úroveň s limitem, čepel −5 %/úroveň s minimem, `launchSpeed` z výšky a gravitace, boční rychlost dle místa zásahu a pohybu hokejky). `Features/MiniGame/`: `JuggleGame` (@Observable stav: ready/playing/over, skóre, úroveň, `onGameOver`), `JuggleScene` (SKScene; vše kreslené `SKShapeNode`; kontakt čepel–míček jen přes `contactTestBitMask`, rychlost odrazu nastavuje kód + malá náhodná odchylka, cooldown 0,15 s; otevřené dno = konec hry), `MiniGameView` (`SpriteView`, skóre/rekord/úroveň, karta „Konec hry“, rekord v `@AppStorage("minigame.best")`, skrytý tab bar).
-- [ ] 16. `feat: complete settings` – smazání dat, O aplikaci, atribuce.
+- [x] 16. `feat: complete settings` – smazání dat, O aplikaci, atribuce.
+  - Pozn.: `Models/DataReset.deleteAll(in:defaults:avatars:)` – maže po objektech (hromadné `context.delete(model:)` padá na vazbě Goal ↔ Match), smaže klíče `DataReset.preferenceKeys` z UserDefaults a cache avatarů; bez účtu se `RootView` vrátí na onboarding. Nastavení: sekce Data („Načíst ukázková data“, „Smazat všechna data“ s alertem), `Features/Settings/AboutSection` (verze, popis, atribuce DiceBear stylů + odkazy na licence, poznámka k pravidlům).
+  - Dialogy v Nastavení jsou `.alert` / jeden `.confirmationDialog` – víc `confirmationDialog` na jednom view se pere.
 - [ ] 17. `style:`/`fix:` průchod tmavým režimem a drobnostmi.
 - [ ] 18. `docs: add README with screenshots` – popis, požadavky, `brew install xcodegen && xcodegen generate`, spuštění, atribuce, `docs/screenshots/*.png` (světlý i tmavý).
 
