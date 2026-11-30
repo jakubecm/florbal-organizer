@@ -6,6 +6,8 @@ enum AppSchema {
     static let models: [any PersistentModel.Type] = [
         Player.self,
         UserAccount.self,
+        Match.self,
+        Goal.self,
     ]
 
     @MainActor

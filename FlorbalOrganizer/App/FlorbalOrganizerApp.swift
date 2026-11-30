@@ -3,7 +3,14 @@ import SwiftUI
 
 @main
 struct FlorbalOrganizerApp: App {
-    private let container = AppSchema.makeContainer()
+    private let container: ModelContainer
+
+    init() {
+        container = AppSchema.makeContainer()
+        #if DEBUG
+        DebugSeeding.seedIfRequested(container.mainContext)
+        #endif
+    }
 
     var body: some Scene {
         WindowGroup {

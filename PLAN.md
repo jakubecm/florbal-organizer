@@ -129,7 +129,12 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - Pozn. (odchylka od API výše): `Domain/TeamModels.swift` – `PlayerSnapshot`, `BalancedTeam { goalie?, fieldPlayers }` (brankář je vyznačený, u role `both` jinak nejde poznat), `TeamStrength` (jen hráči v poli), `[BalancedTeam].canonicalKey`. `TeamBalancer` (Domain): `balance(_:teamCount:using:) -> [BalancedTeam]`, `shuffle(_:teamCount:current:using:)`, `candidates(...)`, `cost(of:)` (pro přepočet po ručním přesunu), `teamSizes(...)`. Brankáři jdou do prvních (větších) týmů, aby počty hráčů v poli byly co nejvyrovnanější.
   - „Zamíchat“: náhodné jiné lokální optimum v toleranci; když je optimum jediné, vezme nejlevnějšího souseda (výměna dvou hráčů) aktuálního rozdělení.
   - **Výkon:** 24 hráčů ≈ 1 s v Debug (300 restartů). V UI (krok 6) volej `balance`/`shuffle` mimo main actor (`Task.detached` / `@concurrent`), zobraz `ProgressView`; `TeamBalancer` i snapshoty jsou `Sendable`.
-- [ ] 6. `feat: add match setup with balanced teams` – výběr účastníků, síla týmů, přesuny, Zamíchat, výchozí názvy/barvy týmů v Nastavení.
+- [x] 6. `feat: add match setup with balanced teams` – výběr účastníků, síla týmů, přesuny, Zamíchat, výchozí názvy/barvy týmů v Nastavení.
+  - Pozn.: modely `Match` + `Goal` + `MatchParticipant` (Models/Match.swift) vznikly už tady – „Začít zápas“ zakládá `Match` se statusem `.live`. `Match(teams:names:colorHexes:)` a `Player.snapshot` jsou v Models/Snapshots.swift. `PlayerDeletionPolicy` už kontroluje účast v zápasech (TODO z kroku 2 je hotové).
+  - Znovupoužitelné pro turnaj (krok 13): `ParticipantPickerView` (generický `destination`), `TeamSetupModel` (N týmů, balancování přes `Task.detached`), `TeamSplitEditor` (Menu: přesun / do brány / do pole; varování). Ruční úpravy jsou čisté funkce v `Domain/TeamEditing.swift`.
+  - `TeamSettings` (Models) čte výchozí názvy/barvy z UserDefaults; Nastavení má sekci „Týmy v zápase“. `Color(hex:)`, `.hexString`, `.contrastingText` v Shared/ColorHex.swift.
+  - **Krok 7:** nahradit `MatchDetailPlaceholder` (Features/Matches/MatchesView.swift) obrazovkou živého zápasu / detailem uloženého zápasu.
+  - DEBUG: spuštění s argumentem `-seedDebugRoster` naplní prázdné úložiště 12 hráči + účtem (App/DebugSeeding.swift) – viz CLAUDE.md.
 - [ ] 7. ⚠️ `feat: add live match screen` – góly, střelec/asistent, stopky, undo/úprava, persistence rozehraného zápasu, idle timer. *(architektonicky citlivé: znovupoužití v turnaji, obnova stavu)*
 - [ ] 8. `feat: add match summary and history` – ukončení, souhrn, potvrzení do statistik.
 - [ ] 9. `feat: add stats calculator and scoring table` + `test:` – kanadské bodování, řazení, skrytí archivovaných.
