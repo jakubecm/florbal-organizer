@@ -151,7 +151,9 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - `StatsView` – plain List s připnutou hlavičkou, klepnutí na sloupec řadí (opakované otočí směr), menu Filtr → „Skrýt archivované“ (`@AppStorage("stats.hideArchived")`).
   - `Features/PlayerProfile/PlayerProfileView` vznikl už tady (hlavička, dlaždice statistik, schopnosti, „Upravit“). Soupiska i Statistiky na něj navigují přes `navigationDestination(for: UUID.self)`. **Krok 10 do něj přidá jen chemii** (+ přegenerování avataru je už v editoru).
   - DEBUG seed nově vloží i 3 potvrzené zápasy (deterministicky, `SplitMix64(seed: 2026)`).
-- [ ] 10. `feat: add player profile stats and chemistry` + `test:`.
+- [x] 10. `feat: add player profile stats and chemistry` + `test:`.
+  - Pozn.: `Domain/ChemistryCalculator.swift` – `topAssisters(to:)` (kdo nahrává na góly hráče), `topScorersAssisted(by:)` (komu nahrává), `bestTeammates(of:minimumGames: 3)` (% výher ve stejném týmu; shoda → více společných zápasů → více výher), `teammateRecords(of:)`. `Features/PlayerProfile/ChemistrySection` – partneři jsou odkazy na jejich profil.
+  - UI texty o hráči piš genderově neutrálně (nevíme, jestli je hráč muž nebo žena): „Kdo nahrává na góly“, ne „Kdo mu nahrává“.
 - [ ] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.
 - [ ] 12. ⚠️ `feat: add knockout bracket engine` + `test: cover bracket progression`.
 - [ ] 13. `feat: add tournament creation and bracket UI` – loga týmů, živé zápasy, remízy, historie.

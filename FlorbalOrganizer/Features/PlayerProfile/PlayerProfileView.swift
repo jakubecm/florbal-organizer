@@ -2,14 +2,16 @@ import SwiftData
 import SwiftUI
 
 /// Player profile: avatar, role, skills and statistics from confirmed matches.
-/// Chemistry is added in step 10.
 struct PlayerProfileView: View {
     let player: Player
     @Query(filter: #Predicate<Match> { $0.statusRaw == "confirmed" }) private var matches: [Match]
+    @Query private var players: [Player]
     @State private var isEditing = false
 
+    private var records: [MatchRecord] { matches.map(\.record) }
+
     private var line: PlayerStatLine {
-        StatsCalculator.lines(from: matches.map(\.record), playerIDs: [player.id])[player.id] ?? PlayerStatLine(playerID: player.id)
+        StatsCalculator.lines(from: records, playerIDs: [player.id])[player.id] ?? PlayerStatLine(playerID: player.id)
     }
 
     var body: some View {
@@ -46,6 +48,12 @@ struct PlayerProfileView: View {
                 }
                 .padding(.vertical, 6)
             }
+
+            ChemistrySection(
+                playerID: player.id,
+                records: records,
+                playersByID: Dictionary(uniqueKeysWithValues: players.map { ($0.id, $0) })
+            )
 
             Section("Schopnosti") {
                 ForEach(Skill.allCases) { skill in
