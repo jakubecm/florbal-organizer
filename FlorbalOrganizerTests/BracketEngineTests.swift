@@ -178,6 +178,15 @@ struct BracketValidationTests {
         }
     }
 
+    @Test func cannotStartMatchTwice() throws {
+        var state = BracketEngine.create(seededTeamIDs: teams(4), includeThirdPlace: false)
+        let first = state.rounds[0][0]
+        try BracketEngine.start(first.id, withMatch: UUID(), in: &state)
+        #expect(throws: BracketError.alreadyStarted) {
+            try BracketEngine.start(first.id, withMatch: UUID(), in: &state)
+        }
+    }
+
     @Test func cannotStartMatchWithMissingTeam() {
         var state = BracketEngine.create(seededTeamIDs: teams(4), includeThirdPlace: false)
         #expect(throws: BracketError.notReady) {

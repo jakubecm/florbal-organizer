@@ -74,6 +74,8 @@ struct BracketState: Codable, Hashable, Sendable {
 enum BracketError: Error, Equatable {
     case unknownMatch
     case notReady
+    /// The bracket match is already linked to a played match.
+    case alreadyStarted
     case invalidWinner
     /// The result cannot change because a following match has already started or finished.
     case followingMatchStarted
@@ -157,6 +159,7 @@ enum BracketEngine {
     static func start(_ bracketMatchID: UUID, withMatch matchID: UUID, in state: inout BracketState) throws {
         try update(bracketMatchID, in: &state) { match in
             guard match.isReady else { throw BracketError.notReady }
+            guard match.matchID == nil else { throw BracketError.alreadyStarted }
             match.matchID = matchID
         }
     }
