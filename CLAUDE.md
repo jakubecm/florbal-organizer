@@ -15,7 +15,7 @@ xcodebuild test -project FlorbalOrganizer.xcodeproj -scheme FlorbalOrganizer -de
 (`test` zahrnuje build; s `-quiet` xcodebuild výsledek testů nevypíše, proto grep.)
 Postavená aplikace pro spuštění v simulátoru: `build/DerivedData/Build/Products/Debug-iphonesimulator/FlorbalOrganizer.app` (`build/` je v `.gitignore`).
 UI kontroluj v simulátoru (launch + screenshot), u nových obrazovek ve světlém i tmavém režimu.
-Rychlá testovací data v DEBUG buildu (jen do prázdného úložiště; `xcodebuild test` data smaže, případně `simctl uninstall`):
+Rychlá testovací data v DEBUG buildu – účet + ukázková data (14 hráčů, 6 zápasů), jen do prázdného úložiště; `xcodebuild test` data smaže, případně `simctl uninstall`:
 ```bash
 xcrun simctl install 549F8202-A996-41DB-85CE-B366668980BA build/DerivedData/Build/Products/Debug-iphonesimulator/FlorbalOrganizer.app
 xcrun simctl launch 549F8202-A996-41DB-85CE-B366668980BA cz.florbalorganizer.FlorbalOrganizer -seedDebugRoster

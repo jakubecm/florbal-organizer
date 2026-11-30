@@ -154,7 +154,9 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
 - [x] 10. `feat: add player profile stats and chemistry` + `test:`.
   - Pozn.: `Domain/ChemistryCalculator.swift` – `topAssisters(to:)` (kdo nahrává na góly hráče), `topScorersAssisted(by:)` (komu nahrává), `bestTeammates(of:minimumGames: 3)` (% výher ve stejném týmu; shoda → více společných zápasů → více výher), `teammateRecords(of:)`. `Features/PlayerProfile/ChemistrySection` – partneři jsou odkazy na jejich profil.
   - UI texty o hráči piš genderově neutrálně (nevíme, jestli je hráč muž nebo žena): „Kdo nahrává na góly“, ne „Kdo mu nahrává“.
-- [ ] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.
+- [x] 11. `feat: add sample data loader` – SampleDataFactory, Nastavení.
+  - Pozn.: `Domain/SampleDataFactory.swift` (čisté hodnoty: 14 hráčů – 2 brankáři, 1 „oboje“; 6 týdenních zápasů s 10–14 účastníky rozdělenými balancerem; 3–10 gólů, silnější tým skóruje častěji, střelce váží střela, asistenta přihrávka, ~1/12 gólů bez střelce). `Models/SampleDataLoader.swift` ukládá jako `confirmed` zápasy. Nastavení → sekce „Data“ → „Načíst ukázková data“ (když už data existují, ptá se a data **přidá**; nahrazení = až „Smazat všechna data“ v kroku 16).
+  - DEBUG `-seedDebugRoster` teď volá `SampleDataLoader` (seed 2026) + vytvoří účet „Organizátor“.
 - [ ] 12. ⚠️ `feat: add knockout bracket engine` + `test: cover bracket progression`.
 - [ ] 13. `feat: add tournament creation and bracket UI` – loga týmů, živé zápasy, remízy, historie.
 - [ ] 14. `feat: add rules and tips` – rules.json (vlastní texty, kategorie: Pravidla, Technika, Střelba, Přihrávky, Taktika, Brankář), odkaz IFF, test dekódování JSON.

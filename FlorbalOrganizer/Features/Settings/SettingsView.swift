@@ -1,10 +1,13 @@
 import SwiftData
 import SwiftUI
 
-/// App settings. Sample data, data reset and about are added in later steps.
+/// App settings. Data reset and about are added in step 16.
 struct SettingsView: View {
+    @Environment(\.modelContext) private var modelContext
     @Query(sort: \UserAccount.createdAt) private var accounts: [UserAccount]
     @Query private var players: [Player]
+    @State private var confirmSampleData = false
+    @State private var loadedSample: SampleDataLoader.Result?
 
     var body: some View {
         Form {
@@ -33,8 +36,42 @@ struct SettingsView: View {
             } footer: {
                 Text("Výchozí názvy a barvy dvou týmů při zakládání zápasu.")
             }
+
+            Section {
+                Button("Načíst ukázková data", systemImage: "tray.and.arrow.down") {
+                    if SampleDataLoader.storeHasData(modelContext) {
+                        confirmSampleData = true
+                    } else {
+                        loadSampleData()
+                    }
+                }
+            } header: {
+                Text("Data")
+            } footer: {
+                Text("\(SampleDataFactory.roster.count) smyšlených hráčů a několik odehraných zápasů pro vyzkoušení aplikace.")
+            }
         }
         .navigationTitle("Nastavení")
+        .confirmationDialog("Přidat ukázková data?", isPresented: $confirmSampleData, titleVisibility: .visible) {
+            Button("Přidat ukázková data") { loadSampleData() }
+        } message: {
+            Text("Ukázkoví hráči a zápasy se přidají ke stávajícím datům a započítají se do statistik.")
+        }
+        .alert(
+            "Ukázková data načtena",
+            isPresented: Binding(get: { loadedSample != nil }, set: { if !$0 { loadedSample = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            if let loadedSample {
+                Text("Přidáno \(loadedSample.players) hráčů a \(loadedSample.matches) uložených zápasů.")
+            }
+        }
+    }
+
+    private func loadSampleData() {
+        var rng = SystemRandomNumberGenerator()
+        loadedSample = SampleDataLoader.load(into: modelContext, using: &rng)
     }
 
     private func linkedPlayerDescription(for account: UserAccount) -> String {

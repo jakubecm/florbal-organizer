@@ -111,6 +111,7 @@ struct MatchRow: View {
                         .foregroundStyle(.orange)
                 }
             }
+            .frame(minWidth: 92, alignment: .trailing)
         }
     }
 
