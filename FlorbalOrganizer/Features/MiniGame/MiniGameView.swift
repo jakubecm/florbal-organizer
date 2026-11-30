@@ -46,7 +46,7 @@ struct MiniGameView: View {
                         .font(.system(size: 56, weight: .bold, design: .rounded))
                         .monospacedDigit()
                         .contentTransition(.numericText())
-                    Text("dotyků").font(.caption.weight(.semibold))
+                    Text(CzechPlural.form(game.score, one: "dotyk", few: "dotyky", many: "dotyků")).font(.caption.weight(.semibold))
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
@@ -85,7 +85,7 @@ struct MiniGameView: View {
     private var gameOverCard: some View {
         VStack(spacing: 12) {
             Text("Konec hry").font(.title2.bold())
-            Text("\(game.score) \(touchesWord(game.score))")
+            Text(CzechPlural.touches(game.score))
                 .font(.title3.monospacedDigit())
             if lastResultWasBest && game.score > 0 {
                 Label("Nový rekord!", systemImage: "crown.fill")
@@ -106,11 +106,4 @@ struct MiniGameView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
     }
 
-    private func touchesWord(_ count: Int) -> String {
-        switch count {
-        case 1: "dotyk"
-        case 2...4: "dotyky"
-        default: "dotyků"
-        }
-    }
 }

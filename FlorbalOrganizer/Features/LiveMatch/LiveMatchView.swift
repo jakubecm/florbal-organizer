@@ -69,7 +69,7 @@ struct LiveMatchView: View {
                 minute: model.currentMinute(),
                 isNew: true
             ) { draft, minute in
-                withAnimation { model.addGoal(team: selection.index, draft: draft, minute: minute) }
+                withAnimation { _ = model.addGoal(team: selection.index, draft: draft, minute: minute) }
             }
         }
         .sheet(item: $editedGoal) { goal in

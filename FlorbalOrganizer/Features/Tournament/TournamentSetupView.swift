@@ -30,7 +30,7 @@ struct TournamentSetupView: View {
     private var sizesText: String {
         let sizes = TeamBalancer.teamSizes(playerCount: selectedPlayers.count, teamCount: teamCount)
         let (low, high) = (sizes.min() ?? 0, sizes.max() ?? 0)
-        let noun = teamCount < 5 ? "týmy" : "týmů"
+        let noun = CzechPlural.form(teamCount, one: "tým", few: "týmy", many: "týmů")
         let players = high == 1 ? "hráči" : "hráčích"
         return low == high ? "\(teamCount) \(noun) po \(low) \(players)" : "\(teamCount) \(noun) po \(low)–\(high) hráčích"
     }

@@ -108,7 +108,7 @@ struct TournamentRow: View {
                         let bracket = tournament.bracket
                         let played = bracket.allMatches.filter { $0.isFinished && !$0.isBye }.count
                         let total = bracket.allMatches.filter { !$0.isBye }.count
-                        Text("\(tournament.teams.count) týmů · odehráno \(played) z \(total)")
+                        Text("\(CzechPlural.teams(tournament.teams.count)) · odehráno \(played) z \(total)")
                     }
                 }
                 .font(.caption)

@@ -54,7 +54,7 @@ struct TeamSplitEditor: View {
                 HStack {
                     teamLabel(index)
                     Spacer()
-                    Text("\(model.teams[index].size) hráčů · síla \(model.teams[index].strength.total)")
+                    Text("\(CzechPlural.players(model.teams[index].size)) · síla \(model.teams[index].strength.total)")
                         .textCase(nil)
                 }
             }

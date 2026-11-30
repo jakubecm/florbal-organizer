@@ -50,6 +50,7 @@ struct SettingsView: View {
                 Button("Smazat všechna data", systemImage: "trash", role: .destructive) {
                     confirmDeleteAll = true
                 }
+                .foregroundStyle(.red)
             } header: {
                 Text("Data")
             } footer: {

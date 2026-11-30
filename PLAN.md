@@ -173,7 +173,8 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
 - [x] 16. `feat: complete settings` – smazání dat, O aplikaci, atribuce.
   - Pozn.: `Models/DataReset.deleteAll(in:defaults:avatars:)` – maže po objektech (hromadné `context.delete(model:)` padá na vazbě Goal ↔ Match), smaže klíče `DataReset.preferenceKeys` z UserDefaults a cache avatarů; bez účtu se `RootView` vrátí na onboarding. Nastavení: sekce Data („Načíst ukázková data“, „Smazat všechna data“ s alertem), `Features/Settings/AboutSection` (verze, popis, atribuce DiceBear stylů + odkazy na licence, poznámka k pravidlům).
   - Dialogy v Nastavení jsou `.alert` / jeden `.confirmationDialog` – víc `confirmationDialog` na jednom view se pere.
-- [ ] 17. `style:`/`fix:` průchod tmavým režimem a drobnostmi.
+- [x] 17. `style:`/`fix:` průchod tmavým režimem a drobnostmi.
+  - Hotovo: ikona aplikace (generuje `scripts/generate-app-icon.swift` přes CoreGraphics), `CzechPlural` (1 / 2–4 / 5+) + testy, oprava tvarů („5 týmů“, „dotyky“), červená ikona mazání dat, odstraněn `PlaceholderView`, build bez varování (Sendable u `PhotosPicker`, nepoužitý výsledek `withAnimation`). Ověřeno v tmavém režimu: onboarding, statistiky, nastavení, turnaj; souhrn turnajového zápasu se po uložení sám vrátí na pavouka.
 - [ ] 18. `docs: add README with screenshots` – popis, požadavky, `brew install xcodegen && xcodegen generate`, spuštění, atribuce, `docs/screenshots/*.png` (světlý i tmavý).
 
 ## Verifikace

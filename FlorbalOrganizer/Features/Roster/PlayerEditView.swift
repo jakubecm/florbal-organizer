@@ -37,8 +37,10 @@ struct PlayerEditView: View {
                                 size: 96
                             )
                             HStack(spacing: 16) {
+                                // The label closure is @Sendable, so compute the title outside of it.
+                                let pickerTitle = photoData == nil ? "Vybrat fotku" : "Změnit fotku"
                                 PhotosPicker(selection: $photoItem, matching: .images) {
-                                    Text(photoData == nil ? "Vybrat fotku" : "Změnit fotku")
+                                    Text(pickerTitle)
                                 }
                                 if photoData != nil {
                                     Button("Odebrat", role: .destructive) { photoData = nil }

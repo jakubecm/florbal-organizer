@@ -34,8 +34,10 @@ struct AccountFormSections: View {
                 VStack(spacing: 12) {
                     InitialsAvatar(name: draft.trimmedName, colorSeed: avatarSeed, photoData: draft.photoData, size: 96)
                     HStack(spacing: 16) {
+                        // The label closure is @Sendable, so compute the title outside of it.
+                        let pickerTitle = draft.photoData == nil ? "Přidat fotku" : "Změnit fotku"
                         PhotosPicker(selection: $photoItem, matching: .images) {
-                            Text(draft.photoData == nil ? "Přidat fotku" : "Změnit fotku")
+                            Text(pickerTitle)
                         }
                         if draft.photoData != nil {
                             Button("Odebrat", role: .destructive) { draft.photoData = nil }

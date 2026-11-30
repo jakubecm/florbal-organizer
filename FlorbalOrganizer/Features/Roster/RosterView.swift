@@ -7,7 +7,7 @@ struct RosterView: View {
     @Query private var accounts: [UserAccount]
 
     @State private var showArchived = false
-    @State private var editorTarget: EditorTarget?
+    @State private var isAddingPlayer = false
     @State private var playerToDelete: Player?
 
     private var activePlayers: [Player] { players.filter { !$0.isArchived } }
@@ -51,12 +51,13 @@ struct RosterView: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Přidat hráče", systemImage: "plus") {
-                        editorTarget = .new
+                        isAddingPlayer = true
                     }
                 }
             }
-            .sheet(item: $editorTarget) { target in
-                PlayerEditView(player: target.player)
+            // Editing an existing player happens from the profile ("Upravit").
+            .sheet(isPresented: $isAddingPlayer) {
+                PlayerEditView(player: nil)
             }
             .confirmationDialog(
                 "Smazat hráče \(playerToDelete?.name ?? "")?",
@@ -90,22 +91,6 @@ struct RosterView: View {
                 withAnimation { player.isArchived.toggle() }
             }
             .tint(.orange)
-        }
-    }
-
-    enum EditorTarget: Identifiable {
-        case new
-        case edit(Player)
-
-        var id: String {
-            switch self {
-            case .new: "new"
-            case .edit(let player): player.id.uuidString
-            }
-        }
-
-        var player: Player? {
-            if case .edit(let player) = self { player } else { nil }
         }
     }
 }
