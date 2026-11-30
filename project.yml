@@ -1,0 +1,65 @@
+name: FlorbalOrganizer
+
+options:
+  bundleIdPrefix: cz.florbalorganizer
+  developmentLanguage: cs
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGNING_ALLOWED_FOR_SIMULATOR: YES
+
+targets:
+  FlorbalOrganizer:
+    type: application
+    platform: iOS
+    sources:
+      - path: FlorbalOrganizer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.florbalorganizer.FlorbalOrganizer
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Florbal
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents: YES
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Fotku vybíráš pro profil hráče nebo svůj účet."
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        ENABLE_PREVIEWS: YES
+
+  FlorbalOrganizerTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: FlorbalOrganizerTests
+    dependencies:
+      - target: FlorbalOrganizer
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cz.florbalorganizer.FlorbalOrganizerTests
+        GENERATE_INFOPLIST_FILE: YES
+        BUNDLE_LOADER: $(TEST_HOST)
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/FlorbalOrganizer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/FlorbalOrganizer
+
+schemes:
+  FlorbalOrganizer:
+    build:
+      targets:
+        FlorbalOrganizer: all
+        FlorbalOrganizerTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - FlorbalOrganizerTests
