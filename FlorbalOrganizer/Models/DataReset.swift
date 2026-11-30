@@ -27,7 +27,10 @@ enum DataReset {
         for key in preferenceKeys {
             defaults.removeObject(forKey: key)
         }
-        await avatars?.clearCache()
+        if let avatars {
+            await avatars.clearCache()
+            AvatarImageMemo.removeAll()
+        }
     }
 
     private static func deleteEach<Model: PersistentModel>(_ type: Model.Type, in context: ModelContext) throws {
