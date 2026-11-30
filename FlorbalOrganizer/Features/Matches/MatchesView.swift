@@ -49,7 +49,11 @@ struct MatchesView: View {
             }
             .navigationDestination(for: UUID.self) { id in
                 if let match = matches.first(where: { $0.id == id }) {
-                    MatchDetailPlaceholder(match: match)
+                    if match.status == .live {
+                        LiveMatchView(match: match, context: modelContext)
+                    } else {
+                        MatchDetailPlaceholder(match: match)
+                    }
                 }
             }
             .sheet(isPresented: $isCreating) {
@@ -121,7 +125,7 @@ struct MatchRow: View {
     }
 }
 
-/// Temporary detail until the live match screen (step 7).
+/// Temporary detail of a finished match until the summary screen (step 8).
 struct MatchDetailPlaceholder: View {
     let match: Match
 
@@ -129,7 +133,7 @@ struct MatchDetailPlaceholder: View {
         ContentUnavailableView(
             "\(match.teamNames.first ?? "") vs \(match.teamNames.last ?? "")",
             systemImage: "sportscourt",
-            description: Text("Zápas je založený (\(match.participants.count) hráčů). Obrazovka živého zápasu přijde v dalším kroku.")
+            description: Text("Skóre \(match.score(ofTeam: 0)):\(match.score(ofTeam: 1)). Souhrn zápasu přijde v dalším kroku.")
         )
     }
 }

@@ -15,3 +15,19 @@ extension Match {
         self.init(createdAt: createdAt, teamNames: names, teamColorHexes: colorHexes, participants: participants)
     }
 }
+
+extension Match {
+    /// Persisted stopwatch state.
+    var clock: MatchClock {
+        get { MatchClock(accumulatedSeconds: accumulatedSeconds, runningSince: runningSince) }
+        set {
+            accumulatedSeconds = newValue.accumulatedSeconds
+            runningSince = newValue.runningSince
+        }
+    }
+
+    /// Goals in the order they were scored.
+    var orderedGoals: [Goal] {
+        goals.sorted { ($0.createdAt, $0.minute) < ($1.createdAt, $1.minute) }
+    }
+}

@@ -135,7 +135,12 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - `TeamSettings` (Models) čte výchozí názvy/barvy z UserDefaults; Nastavení má sekci „Týmy v zápase“. `Color(hex:)`, `.hexString`, `.contrastingText` v Shared/ColorHex.swift.
   - **Krok 7:** nahradit `MatchDetailPlaceholder` (Features/Matches/MatchesView.swift) obrazovkou živého zápasu / detailem uloženého zápasu.
   - DEBUG: spuštění s argumentem `-seedDebugRoster` naplní prázdné úložiště 12 hráči + účtem (App/DebugSeeding.swift) – viz CLAUDE.md.
-- [ ] 7. ⚠️ `feat: add live match screen` – góly, střelec/asistent, stopky, undo/úprava, persistence rozehraného zápasu, idle timer. *(architektonicky citlivé: znovupoužití v turnaji, obnova stavu)*
+- [x] 7. ⚠️ `feat: add live match screen` – góly, střelec/asistent, stopky, undo/úprava, persistence rozehraného zápasu, idle timer. *(architektonicky citlivé: znovupoužití v turnaji, obnova stavu)*
+  - Pozn.: čistá logika `Domain/MatchClock.swift` (`MatchClock` – elapsed z `accumulatedSeconds` + `runningSince`, minuta = floor(s/60)+1; `GoalDraft.normalized` – jen hráči týmu, asistence jen se střelcem a ≠ střelec). `Match.clock` / `Match.orderedGoals` v Models/Snapshots.swift.
+  - `Features/LiveMatch/LiveMatchModel` (@Observable; každá změna hned `save()`; injektovatelné `now` pro testy) + `LiveMatchView(match:context:)` (TimelineView po 1 s, skrytý tab bar, `isIdleTimerDisabled`, potvrzení „Vrátit poslední gól“) + `GoalEditorView` / `PlayerChipGrid` (mřížka čipů; střelec zůstává v mřížce asistence zašedlý, aby se čipy neposouvaly).
+  - Hodiny se po startu zápasu nespouští samy (00:00, tlačítko ▶︎). Čas běží dál i při zavřené aplikaci (ověřeno zabitím procesu v simulátoru).
+  - **Krok 8:** tlačítko „Ukončit zápas“ (s potvrzením) do `LiveMatchView` toolbaru → status `.finished` → souhrn → „Uložit do statistik“ (`.confirmed`, `confirmedAt`). Nahradit `MatchDetailPlaceholder`.
+  - Pomalý start (~4 s bílá obrazovka) je jen Debug build v simulátoru; Release se vykreslí do ~2 s.
 - [ ] 8. `feat: add match summary and history` – ukončení, souhrn, potvrzení do statistik.
 - [ ] 9. `feat: add stats calculator and scoring table` + `test:` – kanadské bodování, řazení, skrytí archivovaných.
 - [ ] 10. `feat: add player profile stats and chemistry` + `test:`.
