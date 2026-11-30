@@ -16,7 +16,7 @@ struct MoreView: View {
                     Label("Minihra", systemImage: "gamecontroller")
                 }
                 NavigationLink {
-                    ContentUnavailableView("Nastavení", systemImage: "gearshape", description: Text("Připravujeme."))
+                    SettingsView()
                 } label: {
                     Label("Nastavení", systemImage: "gearshape")
                 }

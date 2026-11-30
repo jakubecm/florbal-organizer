@@ -5,6 +5,7 @@ import SwiftData
 enum AppSchema {
     static let models: [any PersistentModel.Type] = [
         Player.self,
+        UserAccount.self,
     ]
 
     @MainActor

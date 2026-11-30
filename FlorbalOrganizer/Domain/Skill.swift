@@ -57,6 +57,11 @@ struct SkillRatings: Hashable, Sendable {
 
     static var maxTotal: Int { Skill.allCases.count * Skill.range.upperBound }
 
+    /// Starting ratings for a new player: the middle value (3) for every skill.
+    static var defaultForNewPlayer: SkillRatings {
+        SkillRatings(Dictionary(uniqueKeysWithValues: Skill.allCases.map { ($0, 3) }))
+    }
+
     private static func clamp(_ value: Int) -> Int {
         min(max(value, Skill.range.lowerBound), Skill.range.upperBound)
     }

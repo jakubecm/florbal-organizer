@@ -4,6 +4,7 @@ import SwiftUI
 struct RosterView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Player.name, order: .forward) private var players: [Player]
+    @Query private var accounts: [UserAccount]
 
     @State private var showArchived = false
     @State private var editorTarget: EditorTarget?
@@ -71,7 +72,7 @@ struct RosterView: View {
         Button {
             editorTarget = .edit(player)
         } label: {
-            PlayerRow(player: player)
+            PlayerRow(player: player, isMe: accounts.first?.linkedPlayerID == player.id)
         }
         .tint(.primary)
         .swipeActions(edge: .trailing) {
@@ -109,14 +110,25 @@ struct RosterView: View {
 
 struct PlayerRow: View {
     let player: Player
+    var isMe = false
 
     var body: some View {
         HStack(spacing: 12) {
             InitialsAvatar(name: player.name, colorSeed: player.id, photoData: player.photoData, size: 44)
             VStack(alignment: .leading, spacing: 2) {
-                Text(player.name)
-                    .font(.body.weight(.medium))
-                    .foregroundStyle(player.isArchived ? .secondary : .primary)
+                HStack(spacing: 6) {
+                    Text(player.name)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(player.isArchived ? .secondary : .primary)
+                    if isMe {
+                        Text("Já")
+                            .font(.caption2.weight(.semibold))
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.accentColor.opacity(0.15), in: Capsule())
+                            .foregroundStyle(Color.accentColor)
+                    }
+                }
                 HStack(spacing: 4) {
                     Image(systemName: player.role.systemImage)
                     Text(player.role.shortName)

@@ -1,7 +1,20 @@
+import SwiftData
 import SwiftUI
 
-/// Root of the app. Later decides between onboarding and the main tab bar.
+/// Root of the app: onboarding until a local account exists, then the main tab bar.
 struct RootView: View {
+    @Query private var accounts: [UserAccount]
+
+    var body: some View {
+        if accounts.isEmpty {
+            OnboardingView()
+        } else {
+            MainTabView()
+        }
+    }
+}
+
+struct MainTabView: View {
     @State private var selectedTab: AppTab = .matches
 
     var body: some View {
@@ -27,4 +40,5 @@ struct RootView: View {
 
 #Preview {
     RootView()
+        .modelContainer(PreviewData.container)
 }

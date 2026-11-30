@@ -100,7 +100,7 @@ struct PlayerEditView: View {
         guard !didLoad else { return }
         didLoad = true
         guard let player else {
-            skills = SkillRatings(Dictionary(uniqueKeysWithValues: Skill.allCases.map { ($0, 3) }))
+            skills = .defaultForNewPlayer
             return
         }
         name = player.name

@@ -118,7 +118,9 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
 - [x] 2. `feat: add player model and roster` – Skill/Role/Player, seznam, přidání/úprava, archivace.
   - Pozn.: `Skill`, `SkillRatings`, `PlayerRole`, `NameFormatting` jsou čisté typy v `Domain/` (používá je balancer). `Player.skillValues: [String: Int]` + computed `skills: SkillRatings`. `InitialsAvatar` (Shared) je zatím jediný avatar – v kroku 4 ho obalí `AvatarView`. Tap na hráče zatím otevírá `PlayerEditView`; v kroku 10 nahradit profilem.
   - **TODO pro krok 7:** doplnit `PlayerDeletionPolicy.canDelete` (Features/Roster) – vrátit `false`, pokud je hráč v participants jakéhokoli zápasu.
-- [ ] 3. `feat: add local account onboarding` – UserAccount, onboarding, propojení s hráčem, základ Nastavení (úprava účtu).
+- [x] 3. `feat: add local account onboarding` – UserAccount, onboarding, propojení s hráčem, základ Nastavení (úprava účtu).
+  - Pozn.: `AccountStore` (Models) ukládá jediný účet; `AccountPlayerLink` = `.none` / `.existing(id)` / `.createNew` (nový hráč se `SkillRatings.defaultForNewPlayer`). Sdílený formulář `AccountFormSections` (Onboarding) používá i `AccountEditView` (Settings). `RootView` přepíná onboarding ↔ `MainTabView` podle existence účtu. Soupiska zobrazuje u propojeného hráče štítek „Já“.
+  - **Testy se SwiftData:** `ModelContainer` musí žít déle než jeho `mainContext` (drž ho v property testu), jinak SwiftData spadne na `EXC_BREAKPOINT`.
 - [ ] 4. `feat: add DiceBear avatar service with offline cache` + `test:` mock testy – AvatarView, výběr stylu, přegenerování v úpravě hráče. *(střední: concurrency/actor, Swift 6 strict concurrency)*
 - [ ] 5. ⚠️ `feat: add team balancing engine` + `test: cover team balancing`.
 - [ ] 6. `feat: add match setup with balanced teams` – výběr účastníků, síla týmů, přesuny, Zamíchat, výchozí názvy/barvy týmů v Nastavení.
