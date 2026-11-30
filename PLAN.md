@@ -125,7 +125,10 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - Pozn.: `Services/`: `AvatarStyle` (styly + atribuce), `DiceBearAPI` (URL, `size=256`), `HTTPClient` + `URLSessionHTTPClient`, `AvatarRequestQueue` (actor: rozestup 200 ms, retry 429 s `Retry-After` / backoff 1-2-4 s, retry 5xx a přechodných `URLError`), `AvatarCache` (actor, Application Support/Avatars + paměť, `removeAll()` pro mazání dat), `AvatarRepository.shared` (cache-first, sdílené běžící stažení, kontrola PNG signatury). `Shared/AvatarView` (fotka → DiceBear → iniciály) bere provider z `@Environment(\.avatarProvider)`; `AvatarView(player:)`.
   - Pro loga týmů v turnaji (krok 13) použij `AvatarView(name:colorSeed:style: .teamLogo, seed: team.id.uuidString)`.
   - `xcodebuild test` přeinstaluje aplikaci v simulátoru a smaže její data – po testech se znovu ukáže onboarding.
-- [ ] 5. ⚠️ `feat: add team balancing engine` + `test: cover team balancing`.
+- [x] 5. ⚠️ `feat: add team balancing engine` + `test: cover team balancing`.
+  - Pozn. (odchylka od API výše): `Domain/TeamModels.swift` – `PlayerSnapshot`, `BalancedTeam { goalie?, fieldPlayers }` (brankář je vyznačený, u role `both` jinak nejde poznat), `TeamStrength` (jen hráči v poli), `[BalancedTeam].canonicalKey`. `TeamBalancer` (Domain): `balance(_:teamCount:using:) -> [BalancedTeam]`, `shuffle(_:teamCount:current:using:)`, `candidates(...)`, `cost(of:)` (pro přepočet po ručním přesunu), `teamSizes(...)`. Brankáři jdou do prvních (větších) týmů, aby počty hráčů v poli byly co nejvyrovnanější.
+  - „Zamíchat“: náhodné jiné lokální optimum v toleranci; když je optimum jediné, vezme nejlevnějšího souseda (výměna dvou hráčů) aktuálního rozdělení.
+  - **Výkon:** 24 hráčů ≈ 1 s v Debug (300 restartů). V UI (krok 6) volej `balance`/`shuffle` mimo main actor (`Task.detached` / `@concurrent`), zobraz `ProgressView`; `TeamBalancer` i snapshoty jsou `Sendable`.
 - [ ] 6. `feat: add match setup with balanced teams` – výběr účastníků, síla týmů, přesuny, Zamíchat, výchozí názvy/barvy týmů v Nastavení.
 - [ ] 7. ⚠️ `feat: add live match screen` – góly, střelec/asistent, stopky, undo/úprava, persistence rozehraného zápasu, idle timer. *(architektonicky citlivé: znovupoužití v turnaji, obnova stavu)*
 - [ ] 8. `feat: add match summary and history` – ukončení, souhrn, potvrzení do statistik.
