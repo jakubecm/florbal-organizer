@@ -1,0 +1,168 @@
+{
+  "officialLinks": [
+    {
+      "title": "Pravidla florbalu (Český florbal)",
+      "note": "Oficiální česká pravidla a jejich výklad, edice 2026",
+      "url": "https://www.ceskyflorbal.cz/document/?root=31"
+    },
+    {
+      "title": "Rules of the Game (IFF)",
+      "note": "Mezinárodní pravidla florbalu, anglicky",
+      "url": "https://inside.floorball.sport/governance/rules-of-the-game/"
+    }
+  ],
+  "categories": [
+    {
+      "id": "rules",
+      "title": "Pravidla",
+      "systemImage": "book.closed",
+      "summary": "To nejdůležitější z pravidel shrnuté vlastními slovy.",
+      "items": [
+        {
+          "title": "Hráči a střídání",
+          "text": "Na velkém hřišti hraje každý tým s pěti hráči v poli a brankářem, na malém se třemi hráči a brankářem. Střídá se letmo kdykoli během hry, ale jen ve vlastní střídací zóně a až když střídaný hráč opustí hřiště."
+        },
+        {
+          "title": "Hokejka a vysoká hra",
+          "text": "Hokejka se nesmí zvedat nad úroveň pasu – ani při nápřahu, ani po střele. Míček nad výškou kolen se hokejkou hrát nesmí. Hokejkou se nesmí sekat, zvedat ani blokovat soupeřovu hokejku."
+        },
+        {
+          "title": "Souboje",
+          "text": "Florbal je bezkontaktní sport. Povolený je jen souboj rameno na rameno o míček. Strkání, držení, podrážení nebo vrážení do soupeře je faul."
+        },
+        {
+          "title": "Hra tělem a míčkem",
+          "text": "Hráč v poli nesmí hrát míček rukou ani hlavou a nesmí ho hrát vleže, vkleče nebo vsedě. Pro míček se nesmí skákat. Nohou lze míček zpracovat, gól přímo kopnutý nohou ale neplatí."
+        },
+        {
+          "title": "Brankoviště",
+          "text": "Do brankoviště hráči v poli nesmí vstupovat. Brankář v brankovišti chytá rukama, nemá hokejku a míček smí držet jen krátce. Když ho vyhazuje rukou, musí míček nejdřív dopadnout na jeho polovině."
+        },
+        {
+          "title": "Rozehrávky a tresty",
+          "text": "Hra začíná buly na středu. Za drobné přestupky se nařizuje volný úder, při kterém musí soupeř stát aspoň 3 metry od míčku. Za vážnější fauly se dávají časové tresty (2 minuty, 5 minut) a za zmařenou šanci trestné střílení."
+        }
+      ]
+    },
+    {
+      "id": "technique",
+      "title": "Technika",
+      "systemImage": "wand.and.stars",
+      "summary": "Základy práce s hokejkou a míčkem.",
+      "items": [
+        {
+          "title": "Držení hokejky",
+          "text": "Horní ruka drží konec hole, spodní asi o dvě dlaně níž. Lokty nech volně od těla, aby šlo hokejkou pohybovat do stran."
+        },
+        {
+          "title": "Postoj",
+          "text": "Pokrčená kolena, váha na přední části chodidel a čepel na zemi. Z nízkého postoje se rychleji rozbíháš i bráníš."
+        },
+        {
+          "title": "Vedení míčku",
+          "text": "Míček veď před tělem a střídej forhend a bekhend čepele. Měkké ruce míček tlumí, tvrdé ho odrážejí."
+        },
+        {
+          "title": "Hlava nahoře",
+          "text": "Na míček se dívej jen koutkem oka. Kdo kouká pod sebe, nevidí volné spoluhráče ani soupeře, který jde do souboje."
+        }
+      ]
+    },
+    {
+      "id": "shooting",
+      "title": "Střelba",
+      "systemImage": "scope",
+      "summary": "Jak dávat víc gólů.",
+      "items": [
+        {
+          "title": "Švihová střela (tahem)",
+          "text": "Míček veď čepelí a švihni zápěstím bez velkého nápřahu. Je rychlá, přesná a brankář ji špatně čte."
+        },
+        {
+          "title": "Příklep",
+          "text": "Krátký nápřah a úder do míčku těsně před čepelí. Hodí se, když není čas míček zpracovat."
+        },
+        {
+          "title": "Kam mířit",
+          "text": "Nejvíc gólů padá nízko k tyčím a pod ruku brankáře. Střela do středu branky skončí brankáři v rukou."
+        },
+        {
+          "title": "Střela z první",
+          "text": "Natoč se k bráně ještě před přihrávkou a vystřel bez zpracování – brankář se nestihne přesunout."
+        }
+      ]
+    },
+    {
+      "id": "passing",
+      "title": "Přihrávky",
+      "systemImage": "arrow.left.arrow.right",
+      "summary": "Míček běhá rychleji než hráči.",
+      "items": [
+        {
+          "title": "Po zemi a do pohybu",
+          "text": "Přihrávej po zemi a před spoluhráče, aby si míček nabral v běhu a nemusel se zastavovat."
+        },
+        {
+          "title": "Měkké převzetí",
+          "text": "Při převzetí povol ruce a čepel lehce stáhni proti směru míčku, jinak se ti odrazí."
+        },
+        {
+          "title": "Komunikace",
+          "text": "Řekni si o míček jménem nebo krátkým povelem. Spoluhráč tak ví, kde jsi, i když se nedívá."
+        },
+        {
+          "title": "Zpětná přihrávka",
+          "text": "Když je cesta dopředu zavřená, vrať míček dozadu a hra se znovu otevře. Ztráta pod tlakem stojí víc než pomalejší útok."
+        }
+      ]
+    },
+    {
+      "id": "tactics",
+      "title": "Taktika",
+      "systemImage": "point.3.connected.trianglepath.dotted",
+      "summary": "Rady pro malý florbal 3 + 1.",
+      "items": [
+        {
+          "title": "Trojúhelník",
+          "text": "Ve třech se drž rozestavení do trojúhelníku – hráč s míčkem má vždy dvě možnosti přihrávky."
+        },
+        {
+          "title": "Krátké střídání",
+          "text": "Střídej po minutě až dvou. Odpočatí hráči vyhrávají souboje i sprinty na konci zápasu."
+        },
+        {
+          "title": "Obrana středem",
+          "text": "Po ztrátě míčku se nejdřív vrať mezi soupeře a vlastní bránu. Zavřený střed hřiště nutí soupeře střílet z úhlu."
+        },
+        {
+          "title": "Přečíslení",
+          "text": "Při útoku dva na jednoho ať hráč s míčkem jede na obránce a donutí ho k rozhodnutí. Pak přihraj volnému spoluhráči."
+        }
+      ]
+    },
+    {
+      "id": "goalie",
+      "title": "Brankář",
+      "systemImage": "hand.raised",
+      "summary": "Tipy pro toho, kdo stojí v bráně.",
+      "items": [
+        {
+          "title": "Postoj na kolenou",
+          "text": "Základní postoj je vkleče s koleny u sebe a holeněmi do stran, ruce před tělem. Zakryješ tak spodní část branky."
+        },
+        {
+          "title": "Pohyb v brankovišti",
+          "text": "Přesouvej se po kolenou krátkými kroky a vždy se natoč čelem k míčku, ne k soupeři."
+        },
+        {
+          "title": "Rychlé rozehrání",
+          "text": "Po zákroku rozehraj rychle na volného spoluhráče. Pamatuj, že vyhozený míček musí dopadnout na tvé polovině."
+        },
+        {
+          "title": "Vybavení",
+          "text": "Helma s mřížkou je povinná. Chrániče kolen a dlouhé kalhoty ti ušetří modřiny při skákání na zem."
+        }
+      ]
+    }
+  ]
+}

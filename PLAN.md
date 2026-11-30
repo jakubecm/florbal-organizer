@@ -166,7 +166,8 @@ Před každým commitem: `xcodegen generate` + build + testy zelené. Po každé
   - `MatchLifecycle.canConfirm` – turnajová remíza vyžaduje `winnerOverrideIndex` (výběr „Kdo postupuje?“ v `MatchSummaryView`). Potvrzený turnajový zápas nejde smazat. Po uložení turnajového zápasu se souhrn sám zavře zpět na pavouka.
   - UI: `Features/Tournament/` – `TournamentView` (aktivní + historie, `TournamentRoute`), `TournamentSetupView` (počet týmů, názvy, barvy, 3. místo jen od 4 týmů, `TeamSplitEditor`), `TournamentDetailView` („Na řadě“, pavouk, pódium, týmy; jeden `.alert` pro start i chyby), `BracketView` / `BracketMatchCard`. `Shared/TeamLogoView` (DiceBear `shapes`, seed = ID týmu). `Features/Matches/MatchDestinationView` (živý zápas vs. souhrn podle stavu) používají Zápasy i Turnaj.
   - `BracketEngine.start` nově hlásí `alreadyStarted` (dvojí start stejného zápasu odhalil test).
-- [ ] 14. `feat: add rules and tips` – rules.json (vlastní texty, kategorie: Pravidla, Technika, Střelba, Přihrávky, Taktika, Brankář), odkaz IFF, test dekódování JSON.
+- [x] 14. `feat: add rules and tips` – rules.json (vlastní texty, kategorie: Pravidla, Technika, Střelba, Přihrávky, Taktika, Brankář), odkaz IFF, test dekódování JSON.
+  - Pozn.: `Resources/rules.json` (6 kategorií po 4–6 položkách, `officialLinks`), `Domain/RulesBook.swift` (Codable), `Services/RulesRepository.load(from:)`, `Features/Rules/RulesView` + `RulesCategoryView` (Více → Pravidla a tipy). Oficiální odkazy: Český florbal https://www.ceskyflorbal.cz/document/?root=31 (pravidla edice 2026, ověřeno v prohlížeči 30. 11. 2026) a IFF https://inside.floorball.sport/governance/rules-of-the-game/.
 - [ ] 15. `feat: add stick juggling mini game`.
 - [ ] 16. `feat: complete settings` – smazání dat, O aplikaci, atribuce.
 - [ ] 17. `style:`/`fix:` průchod tmavým režimem a drobnostmi.

@@ -6,7 +6,7 @@ struct MoreView: View {
         NavigationStack {
             List {
                 NavigationLink {
-                    ContentUnavailableView("Pravidla a tipy", systemImage: "book", description: Text("Připravujeme."))
+                    RulesView()
                 } label: {
                     Label("Pravidla a tipy", systemImage: "book")
                 }
