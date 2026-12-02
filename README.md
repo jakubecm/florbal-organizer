@@ -84,6 +84,8 @@ SwiftUI + SwiftData, bez backendu.
 
 Doménová logika a služby jsou pokryté unit testy ve `FlorbalOrganizerTests/`. Podrobný plán a rozhodnutí jsou v [PLAN.md](PLAN.md).
 
+Podrobná dokumentace se schématy je ve složce [docs/](docs/README.md): [architektura](docs/architektura.md), [datový model](docs/datovy-model.md), [avatary a DiceBear API](docs/avatary-a-api.md) a [algoritmy](docs/algoritmy.md).
+
 Ikona aplikace se generuje skriptem `swift scripts/generate-app-icon.swift`.
 
 ## Atribuce
