@@ -20,7 +20,7 @@ struct AccountDraft: Equatable {
     }
 }
 
-/// Form sections for name, optional photo and the optional "to jsem já" roster link.
+/// Form sections for name, optional photo and whether the organizer also plays (roster link).
 struct AccountFormSections: View {
     @Binding var draft: AccountDraft
     @Query(filter: #Predicate<Player> { !$0.isArchived }, sort: \Player.name) private var players: [Player]
@@ -67,21 +67,79 @@ struct AccountFormSections: View {
         }
 
         Section {
-            Picker("Hráč", selection: $draft.link) {
-                Text("Nepropojovat").tag(AccountPlayerLink.none)
-                Text("Vytvořit nového").tag(AccountPlayerLink.createNew)
-                if !players.isEmpty {
+            choiceRow(
+                "Přidat se na soupisku",
+                detail: "Budeš v týmech i ve statistikách.",
+                systemImage: "figure.hockey",
+                isSelected: draft.link != .none
+            ) {
+                if draft.link == .none { draft.link = .createNew }
+            }
+            choiceRow(
+                "Nehraju",
+                detail: "Zápasy jen organizuješ.",
+                systemImage: "list.clipboard",
+                isSelected: draft.link == .none
+            ) {
+                draft.link = .none
+            }
+            if draft.link != .none, !players.isEmpty {
+                Picker("Na soupisce jako", selection: $draft.link) {
+                    Text("Nový hráč").tag(AccountPlayerLink.createNew)
                     Divider()
                     ForEach(players) { player in
                         Text(player.name).tag(AccountPlayerLink.existing(player.id))
                     }
                 }
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
         } header: {
-            Text("To jsem já")
+            Text("Hraješ, nebo jen plánuješ?")
         } footer: {
-            Text("Hraješ taky? Vyber se ze soupisky, nebo vytvoř nového hráče se svým jménem. Propojení jde kdykoli změnit.")
+            Text(linkFooter)
         }
+    }
+
+    private var linkFooter: String {
+        switch draft.link {
+        case .none:
+            "Na soupisce nebudeš. Změnit to jde kdykoli v Nastavení."
+        case .createNew:
+            "Přidáme tě na soupisku jako nového hráče se tvým jménem. Schopnosti si pak doplníš na kartě Soupiska."
+        case .existing:
+            "Účet se propojí s vybraným hráčem ze soupisky."
+        }
+    }
+
+    private func choiceRow(
+        _ title: String,
+        detail: String,
+        systemImage: String,
+        isSelected: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            withAnimation { action() }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: systemImage)
+                    .font(.title3)
+                    .foregroundStyle(.tint)
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(.primary)
+                    Text(detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
