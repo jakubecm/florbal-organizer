@@ -4,9 +4,12 @@ import SwiftUI
 /// Root of the app: onboarding until a local account exists, then the main tab bar.
 struct RootView: View {
     @Query private var accounts: [UserAccount]
+    @AppStorage(DataReset.resetInProgressKey) private var isResettingData = false
 
     var body: some View {
-        if accounts.isEmpty {
+        if isResettingData {
+            ProgressView("Mažu data…")
+        } else if accounts.isEmpty {
             OnboardingView()
         } else {
             MainTabView()

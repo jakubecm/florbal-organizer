@@ -1,6 +1,26 @@
 import SwiftData
 import SwiftUI
 
+/// Opens a tournament by ID with its own query, so the detail disappears in the same update
+/// in which the tournament is deleted (a captured model reference would crash when read).
+struct TournamentDestinationView: View {
+    @Query private var tournaments: [Tournament]
+    @Binding var path: [TournamentRoute]
+
+    init(tournamentID: UUID, path: Binding<[TournamentRoute]>) {
+        _tournaments = Query(filter: #Predicate<Tournament> { $0.id == tournamentID })
+        _path = path
+    }
+
+    var body: some View {
+        if let tournament = tournaments.first, !tournament.isDeleted {
+            TournamentDetailView(tournament: tournament, path: $path)
+        } else {
+            ContentUnavailableView("Turnaj neexistuje", systemImage: "trophy")
+        }
+    }
+}
+
 /// Tournament detail: next matches, the bracket, placings and teams.
 struct TournamentDetailView: View {
     @Environment(\.modelContext) private var modelContext
@@ -43,6 +63,15 @@ struct TournamentDetailView: View {
     }
 
     var body: some View {
+        // A tournament deleted elsewhere (e.g. "Smazat všechna data" on another tab) must not be read.
+        if tournament.isDeleted || tournament.modelContext == nil {
+            ContentUnavailableView("Turnaj neexistuje", systemImage: "trophy")
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 if tournament.status == .finished {

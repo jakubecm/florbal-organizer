@@ -10,11 +10,21 @@ enum DataReset {
         TeamSettings.nameKeys + TeamSettings.colorKeys + ["stats.hideArchived", "minigame.best"]
     }
 
+    /// While true, `RootView` shows a placeholder instead of the tabs. Views that still hold
+    /// models (list rows, open details) would otherwise re-render with deleted objects and trap.
+    static let resetInProgressKey = "dataReset.inProgress"
+
     static func deleteAll(
         in context: ModelContext,
         defaults: UserDefaults = .standard,
-        avatars: AvatarRepository? = .shared
+        avatars: AvatarRepository? = .shared,
+        uiTeardownDelay: Duration = .milliseconds(150)
     ) async throws {
+        defaults.set(true, forKey: resetInProgressKey)
+        defer { defaults.set(false, forKey: resetInProgressKey) }
+        // Give SwiftUI time to replace every screen before the first model disappears.
+        try? await Task.sleep(for: uiTeardownDelay)
+
         // Object-by-object deletion: SwiftData batch delete fails on the Goal ↔ Match relationship.
         // Matches cascade to their goals; any orphaned goals are removed afterwards.
         try deleteEach(Match.self, in: context)

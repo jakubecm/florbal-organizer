@@ -59,9 +59,7 @@ struct TournamentView: View {
             .navigationDestination(for: TournamentRoute.self) { route in
                 switch route {
                 case .tournament(let id):
-                    if let tournament = tournaments.first(where: { $0.id == id }) {
-                        TournamentDetailView(tournament: tournament, path: $path)
-                    }
+                    TournamentDestinationView(tournamentID: id, path: $path)
                 case .match(let id):
                     MatchDestinationView(matchID: id)
                 }

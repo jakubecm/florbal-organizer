@@ -15,6 +15,14 @@ struct PlayerProfileView: View {
     }
 
     var body: some View {
+        if player.isDeleted || player.modelContext == nil {
+            ContentUnavailableView("Hráč neexistuje", systemImage: "person.slash")
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         List {
             Section {
                 VStack(spacing: 10) {
