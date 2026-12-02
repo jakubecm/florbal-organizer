@@ -170,4 +170,36 @@ struct AvatarRepositoryTests {
     @Test func cacheKeySanitizesSeed() {
         #expect(AvatarCache.key(style: .shapes, seed: "a/b c") == "shapes-a_b_c-256.png")
     }
+
+    @Test func lookAddsTagsForSupportedStyles() throws {
+        let masculine = DiceBearAPI.pngURL(style: .notionists, seed: "s", look: .masculine)
+        let feminine = DiceBearAPI.pngURL(style: .pixelArt, seed: "s", look: .feminine)
+        func tags(_ url: URL) -> String? {
+            URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.first { $0.name == "tags" }?.value
+        }
+        #expect(tags(masculine) == "hairLength:short,hairLength:bald")
+        #expect(tags(feminine) == "hairLength:long,!facialHair")
+        #expect(feminine.absoluteString.hasPrefix("https://api.dicebear.com/11.x/pixel-art/png?seed=s&size=256&tags="))
+    }
+
+    @Test func masculineLookTurnsOffAccessories() {
+        let url = DiceBearAPI.pngURL(style: .lorelei, seed: "s", look: .masculine).absoluteString
+        #expect(url.contains("hairAccessoriesProbability=0") && url.contains("earringsProbability=0"))
+        #expect(DiceBearAPI.lookOptions(for: .feminine, style: .lorelei).isEmpty)
+        #expect(DiceBearAPI.lookOptions(for: .masculine, style: .notionists).isEmpty)
+    }
+
+    @Test func randomLookOrUnsupportedStyleSendsNoTags() {
+        #expect(DiceBearAPI.pngURL(style: .notionists, seed: "s", look: .random) == DiceBearAPI.pngURL(style: .notionists, seed: "s"))
+        #expect(DiceBearAPI.tags(for: .feminine, style: .thumbs) == nil)
+        #expect(DiceBearAPI.tags(for: .masculine, style: .shapes) == nil)
+    }
+
+    @Test func cacheKeyKeepsLegacyNameForRandomAndSeparatesLooks() {
+        #expect(AvatarCache.key(style: .notionists, seed: "s", look: .random) == "notionists-s-256.png")
+        #expect(AvatarCache.key(style: .notionists, seed: "s", look: .masculine) == "notionists-s-masculine-256.png")
+        #expect(AvatarCache.key(style: .notionists, seed: "s", look: .feminine) != AvatarCache.key(style: .notionists, seed: "s", look: .masculine))
+        // A look that changes nothing for the style shares the plain file.
+        #expect(AvatarCache.key(style: .thumbs, seed: "s", look: .feminine) == "thumbs-s-256.png")
+    }
 }

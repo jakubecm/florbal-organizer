@@ -31,6 +31,7 @@ erDiagram
         Data photoData "volitelné"
         String avatarStyle "notionists, lorelei, …"
         String avatarSeed "výchozí = id"
+        String avatarLookRaw "random / masculine / feminine"
         String roleRaw "field / goalie / both"
         Dictionary skillValues "klíč Skill.rawValue → 0…5"
         Bool isArchived
@@ -89,6 +90,7 @@ erDiagram
 | `photoData` | `Data?` | Vlastní fotka jako JPEG zmenšený na max. 512 px (`ImageDownscaler`). Má přednost před avatarem. |
 | `avatarStyle` | `String` | Styl DiceBear (`AvatarStyle`), výchozí `notionists`. |
 | `avatarSeed` | `String` | Seed pro DiceBear. Výchozí je `id`, „Přegenerovat“ ho nahradí novým UUID. |
+| `avatarLookRaw` | `String` | `AvatarLook`: vzhled avataru Muž / Žena / Náhodně. Ovlivňuje jen kresbu (vlasy, vousy), nikde jinde se nepoužívá. Pole má výchozí hodnotu `random`, takže úložiště z dřívějších verzí se převede samo (lehká migrace SwiftData). |
 | `roleRaw` | `String` | `PlayerRole`: `field` (pole), `goalie` (brankář), `both` (pole i brána). |
 | `skillValues` | `[String: Int]` | Hodnocení schopností 0–5, klíčem je `Skill.rawValue` (`shooting`, `passing`, `technique`, `speed`). |
 | `isArchived` | `Bool` | Archivovaný hráč se nenabízí do nových zápasů, ale zůstává ve statistikách. |
@@ -177,4 +179,4 @@ Algoritmy v `Domain/` dostávají místo entit hodnotové kopie (`Models/Snapsho
 
 ## Ukázková data
 
-`Nastavení → Načíst ukázková data` (`SampleDataLoader` + `SampleDataFactory`) přidá 14 smyšlených hráčů s různými rolemi a schopnostmi a 6 potvrzených zápasů s góly. Generují se deterministicky z injektovaného `RandomNumberGenerator`. V DEBUG buildu je jde načíst i spouštěcím argumentem `-seedDebugRoster`, který založí i účet. Funguje to jen do prázdného úložiště.
+`Nastavení → Načíst ukázková data` (`SampleDataLoader` + `SampleDataFactory`) přidá 14 smyšlených hráčů s různými rolemi, schopnostmi a vzhledem avataru podle jména a 6 potvrzených zápasů s góly. Generují se deterministicky z injektovaného `RandomNumberGenerator`. V DEBUG buildu je jde načíst i spouštěcím argumentem `-seedDebugRoster`, který založí i účet. Funguje to jen do prázdného úložiště.

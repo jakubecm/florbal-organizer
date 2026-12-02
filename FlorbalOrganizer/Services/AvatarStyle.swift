@@ -17,6 +17,15 @@ enum AvatarStyle: String, CaseIterable, Codable, Sendable, Identifiable {
     /// Styles offered in the player profile.
     static let playerStyles: [AvatarStyle] = [.notionists, .lorelei, .openPeeps, .thumbs, .pixelArt]
 
+    /// Styles whose variants are tagged by hair length and facial hair, so `AvatarLook` changes the drawing.
+    /// Checked by rendering: Open Peeps ignores the tags in practice, Thumbs and Shapes have no hair.
+    var supportsLook: Bool {
+        switch self {
+        case .notionists, .lorelei, .pixelArt: true
+        case .openPeeps, .thumbs, .shapes: false
+        }
+    }
+
     var displayName: String {
         switch self {
         case .notionists: "Notionists"

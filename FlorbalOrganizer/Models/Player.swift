@@ -8,6 +8,8 @@ final class Player {
     @Attribute(.externalStorage) var photoData: Data?
     var avatarStyle: String
     var avatarSeed: String
+    /// `AvatarLook` raw value. Default keeps stores created before this field valid.
+    var avatarLookRaw: String = AvatarLook.random.rawValue
     var roleRaw: String
     var skillValues: [String: Int]
     var isArchived: Bool
@@ -21,6 +23,7 @@ final class Player {
         photoData: Data? = nil,
         avatarStyle: String = Player.defaultAvatarStyle,
         avatarSeed: String? = nil,
+        avatarLook: AvatarLook = .random,
         createdAt: Date = .now
     ) {
         self.id = id
@@ -28,6 +31,7 @@ final class Player {
         self.photoData = photoData
         self.avatarStyle = avatarStyle
         self.avatarSeed = avatarSeed ?? id.uuidString
+        self.avatarLookRaw = avatarLook.rawValue
         self.roleRaw = role.rawValue
         self.skillValues = skills.values
         self.isArchived = false
@@ -39,6 +43,11 @@ final class Player {
     var avatar: AvatarStyle {
         get { AvatarStyle(rawValue: avatarStyle) ?? .defaultPlayer }
         set { avatarStyle = newValue.rawValue }
+    }
+
+    var avatarLook: AvatarLook {
+        get { AvatarLook(rawValue: avatarLookRaw) ?? .random }
+        set { avatarLookRaw = newValue.rawValue }
     }
 
     /// Picks a new random seed so DiceBear generates a different avatar.

@@ -15,6 +15,19 @@ GET https://api.dicebear.com/11.x/<styl>/png?seed=<seed>&size=256
 | `<styl>` | `notionists` (výchozí pro hráče), `lorelei`, `open-peeps`, `thumbs`, `pixel-art`, pro loga týmů `shapes` |
 | `seed` | `Player.avatarSeed` (výchozí je UUID hráče) nebo `TournamentTeam.id`. Stejný seed vrací vždy stejný obrázek. |
 | `size` | vždy 256 px, což je maximum PNG výstupu API. Jedna velikost zjednodušuje cache, zmenšení řeší SwiftUI. |
+| `tags` + volby doplňků | jen pro vzhled Muž / Žena, viz níže. Při „Náhodně“ se neposílají. |
+
+### Vzhled avataru (Muž / Žena)
+
+DiceBear nemá parametr pohlaví. Podle [jejich doporučení](https://www.dicebear.com/customize/gender/) se vzhled řídí filtrem variant přes štítky (`tags`). Seed dál určuje všechno ostatní, takže přepnutí vzhledu změní jen vlasy a vousy, obličej zůstane.
+
+| Vzhled | Parametry |
+|---|---|
+| Muž | `tags=hairLength:short,hairLength:bald`, u Lorelei navíc `hairAccessoriesProbability=0&earringsProbability=0`, u Pixel Art `accessoriesProbability=0` |
+| Žena | `tags=hairLength:long,!facialHair` |
+| Náhodně | nic navíc |
+
+Ověřeno vykreslením: spolehlivě funguje u **Notionists** (výchozí) a **Pixel Art**. U **Lorelei** občas vyjde drdol, protože ho DiceBear vede jako krátké vlasy. **Open Peeps** štítky v praxi ignoruje a **Thumbs** a **Shapes** vlasy nemají, takže se jim parametry neposílají (`AvatarStyle.supportsLook`) a UI na to upozorní.
 
 Odpověď je PNG obrázek. Aplikace ověří PNG signaturu (`89 50 4E 47`) a jiný obsah, třeba chybovou HTML stránku, zahodí jako `AvatarError.notAnImage`.
 
@@ -50,7 +63,7 @@ flowchart LR
 | `AvatarView` | Rozhoduje, co zobrazit: vlastní fotka → avatar → iniciály. Načítání spouští přes `.task(id:)`, takže se při změně stylu nebo seedu načte znovu. |
 | `AvatarImageMemo` | Sdílená paměť už dekódovaných obrázků na `MainActor`. Řádek seznamu vykreslí známý avatar hned v prvním snímku, bez probliknutí iniciál. Vymaže se při smazání všech dat. |
 | `AvatarRepository` | Fasáda pro UI (`AvatarRepository.shared`). Nejdřív se zeptá cache. Souběžné požadavky na stejný obrázek spojí do jednoho stahování (`inFlight`). Po stažení obrázek uloží. |
-| `AvatarCache` | Soubory `<styl>-<seed>-256.png` plus slovník v paměti. Leží v Application Support (ne v Caches), takže je iOS nesmaže a avatary fungují offline. |
+| `AvatarCache` | Soubory `<styl>-<seed>-256.png` (pro vzhled Muž/Žena `<styl>-<seed>-<vzhled>-256.png`) plus slovník v paměti. Leží v Application Support (ne v Caches), takže je iOS nesmaže a avatary fungují offline. |
 | `AvatarRequestQueue` | Řadí požadavky za sebe s rozestupem 200 ms (≈ 5 req/s, pod limitem API) a řeší opakování po chybách. |
 | `HTTPClient` | Tenká abstrakce nad `URLSession` (timeout 15 s), v testech nahrazená `MockHTTPClient`. |
 
@@ -118,6 +131,7 @@ flowchart TB
 |---|---|
 | Nový hráč | Seed = UUID hráče, styl `notionists`. |
 | Úprava hráče → výběr stylu | Jiný styl → jiný klíč cache → nové stažení. |
+| Úprava hráče / onboarding → Muž / Žena / Náhodně | Stejný seed, jiné štítky → jiný klíč cache → nové stažení. |
 | „Přegenerovat avatar“ | Nový náhodný seed (`regenerateAvatarSeed`). |
 | Vlastní fotka | Avatar se nestahuje, fotka má přednost. Po jejím odebrání se avatar vrátí. |
 | Smazat všechna data | Smaže se složka `Avatars` i paměťová cache. |

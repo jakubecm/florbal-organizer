@@ -14,16 +14,16 @@ actor AvatarRepository: AvatarProviding {
         self.queue = queue
     }
 
-    func cachedAvatarPNG(style: AvatarStyle, seed: String) async -> Data? {
-        await cache.data(for: AvatarCache.key(style: style, seed: seed))
+    func cachedAvatarPNG(style: AvatarStyle, seed: String, look: AvatarLook) async -> Data? {
+        await cache.data(for: AvatarCache.key(style: style, seed: seed, look: look))
     }
 
-    func avatarPNG(style: AvatarStyle, seed: String) async throws -> Data {
-        let key = AvatarCache.key(style: style, seed: seed)
+    func avatarPNG(style: AvatarStyle, seed: String, look: AvatarLook) async throws -> Data {
+        let key = AvatarCache.key(style: style, seed: seed, look: look)
         if let cached = await cache.data(for: key) { return cached }
         if let running = inFlight[key] { return try await running.value }
 
-        let url = DiceBearAPI.pngURL(style: style, seed: seed)
+        let url = DiceBearAPI.pngURL(style: style, seed: seed, look: look)
         let task = Task { [queue, cache] in
             let data = try await queue.fetch(url)
             guard Self.isPNG(data) else { throw AvatarError.notAnImage }

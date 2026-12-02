@@ -7,6 +7,9 @@ struct AccountDraft: Equatable {
     var name = ""
     var photoData: Data?
     var link: AccountPlayerLink = .none
+    /// Used only when a new roster player is created (`link == .createNew`); the ID doubles as the avatar seed.
+    var newPlayerID = UUID()
+    var newPlayerLook: AvatarLook = .random
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
     var isValid: Bool { !trimmedName.isEmpty }
@@ -32,7 +35,19 @@ struct AccountFormSections: View {
             HStack {
                 Spacer()
                 VStack(spacing: 12) {
-                    InitialsAvatar(name: draft.trimmedName, colorSeed: avatarSeed, photoData: draft.photoData, size: 96)
+                    if draft.link == .createNew, draft.photoData == nil {
+                        // Preview of the avatar the new roster player will get.
+                        AvatarView(
+                            name: draft.trimmedName,
+                            colorSeed: draft.newPlayerID,
+                            style: .defaultPlayer,
+                            seed: draft.newPlayerID.uuidString,
+                            look: draft.newPlayerLook,
+                            size: 96
+                        )
+                    } else {
+                        InitialsAvatar(name: draft.trimmedName, colorSeed: avatarSeed, photoData: draft.photoData, size: 96)
+                    }
                     HStack(spacing: 16) {
                         // The label closure is @Sendable, so compute the title outside of it.
                         let pickerTitle = draft.photoData == nil ? "Přidat fotku" : "Změnit fotku"
@@ -83,6 +98,18 @@ struct AccountFormSections: View {
             ) {
                 draft.link = .none
             }
+            if draft.link == .createNew {
+                HStack(spacing: 12) {
+                    Text("Avatar")
+                    Picker("Avatar", selection: $draft.newPlayerLook) {
+                        ForEach([AvatarLook.masculine, .feminine, .random]) { look in
+                            Text(look.displayName).tag(look)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                }
+            }
             if draft.link != .none, !players.isEmpty {
                 Picker("Na soupisce jako", selection: $draft.link) {
                     Text("Nový hráč").tag(AccountPlayerLink.createNew)
@@ -105,7 +132,7 @@ struct AccountFormSections: View {
         case .none:
             "Na soupisce nebudeš. Změnit to jde kdykoli v Nastavení."
         case .createNew:
-            "Přidáme tě na soupisku jako nového hráče se tvým jménem. Schopnosti si pak doplníš na kartě Soupiska."
+            "Přidáme tě na soupisku jako nového hráče se tvým jménem. Jak bude avatar vypadat, vidíš nahoře. Schopnosti si doplníš na kartě Soupiska."
         case .existing:
             "Účet se propojí s vybraným hráčem ze soupisky."
         }

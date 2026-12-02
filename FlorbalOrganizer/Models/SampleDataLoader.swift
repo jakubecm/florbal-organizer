@@ -28,7 +28,13 @@ enum SampleDataLoader {
         let data = SampleDataFactory.make(referenceDate: referenceDate, using: &rng)
 
         for snapshot in data.players {
-            context.insert(Player(id: snapshot.id, name: snapshot.name, role: snapshot.role, skills: snapshot.skills))
+            context.insert(Player(
+                id: snapshot.id,
+                name: snapshot.name,
+                role: snapshot.role,
+                skills: snapshot.skills,
+                avatarLook: data.looks[snapshot.id] ?? .random
+            ))
         }
 
         for sample in data.matches {

@@ -12,25 +12,27 @@ enum SampleDataFactory {
 
     struct SampleData: Sendable {
         let players: [PlayerSnapshot]
+        /// Avatar look per player (the fictional names are clearly male or female).
+        let looks: [UUID: AvatarLook]
         let matches: [SampleMatch]
     }
 
     /// 14 fictional players: 2 goalies, 1 "both", 11 field players. Skills: shooting, passing, technique, speed.
-    static let roster: [(name: String, role: PlayerRole, skills: [Int])] = [
-        ("Adam Rychlý", .field, [4, 3, 4, 5]),
-        ("Bára Přesná", .field, [5, 4, 3, 3]),
-        ("Cyril Lapač", .goalie, [1, 2, 2, 2]),
-        ("David Tvrdý", .field, [3, 2, 2, 4]),
-        ("Eva Kličková", .field, [3, 4, 5, 3]),
-        ("Filip Univerzál", .both, [3, 3, 3, 3]),
-        ("Gustav Chytač", .goalie, [1, 1, 2, 1]),
-        ("Hana Střelkyně", .field, [5, 2, 3, 4]),
-        ("Igor Pomalý", .field, [2, 3, 2, 1]),
-        ("Jana Nahrávačka", .field, [2, 5, 4, 3]),
-        ("Karel Nováček", .field, [1, 1, 1, 2]),
-        ("Lucie Sprinterka", .field, [3, 2, 3, 5]),
-        ("Marek Obránce", .field, [2, 3, 3, 3]),
-        ("Nela Kanonýrka", .field, [4, 3, 3, 3]),
+    static let roster: [(name: String, role: PlayerRole, look: AvatarLook, skills: [Int])] = [
+        ("Adam Rychlý", .field, .masculine, [4, 3, 4, 5]),
+        ("Bára Přesná", .field, .feminine, [5, 4, 3, 3]),
+        ("Cyril Lapač", .goalie, .masculine, [1, 2, 2, 2]),
+        ("David Tvrdý", .field, .masculine, [3, 2, 2, 4]),
+        ("Eva Kličková", .field, .feminine, [3, 4, 5, 3]),
+        ("Filip Univerzál", .both, .masculine, [3, 3, 3, 3]),
+        ("Gustav Chytač", .goalie, .masculine, [1, 1, 2, 1]),
+        ("Hana Střelkyně", .field, .feminine, [5, 2, 3, 4]),
+        ("Igor Pomalý", .field, .masculine, [2, 3, 2, 1]),
+        ("Jana Nahrávačka", .field, .feminine, [2, 5, 4, 3]),
+        ("Karel Nováček", .field, .masculine, [1, 1, 1, 2]),
+        ("Lucie Sprinterka", .field, .feminine, [3, 2, 3, 5]),
+        ("Marek Obránce", .field, .masculine, [2, 3, 3, 3]),
+        ("Nela Kanonýrka", .field, .feminine, [4, 3, 3, 3]),
     ]
 
     static func make(
@@ -59,7 +61,8 @@ enum SampleDataFactory {
             let goals = makeGoals(for: teams, durationSeconds: duration, using: &rng)
             matches.append(SampleMatch(date: date, teams: teams, goals: goals, durationSeconds: duration))
         }
-        return SampleData(players: players, matches: matches)
+        let looks = Dictionary(uniqueKeysWithValues: zip(players.map(\.id), roster.map(\.look)))
+        return SampleData(players: players, looks: looks, matches: matches)
     }
 
     /// 3–10 goals; the stronger team scores more often, good shooters score and good passers assist more.

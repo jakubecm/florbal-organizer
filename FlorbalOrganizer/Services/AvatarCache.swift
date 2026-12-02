@@ -15,9 +15,11 @@ actor AvatarCache {
         }
     }
 
-    static func key(style: AvatarStyle, seed: String) -> String {
+    /// Files for `.random` keep their original name, so avatars cached before looks existed stay valid.
+    static func key(style: AvatarStyle, seed: String, look: AvatarLook = .random) -> String {
         let safeSeed = seed.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) || $0 == "-" ? String($0) : "_" }.joined()
-        return "\(style.rawValue)-\(safeSeed)-\(DiceBearAPI.pngSize).png"
+        let lookSuffix = DiceBearAPI.tags(for: look, style: style) == nil ? "" : "-\(look.rawValue)"
+        return "\(style.rawValue)-\(safeSeed)\(lookSuffix)-\(DiceBearAPI.pngSize).png"
     }
 
     func data(for key: String) -> Data? {

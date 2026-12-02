@@ -23,6 +23,8 @@ enum AccountStore {
         name: String,
         photoData: Data?,
         link: AccountPlayerLink,
+        newPlayerID: UUID = UUID(),
+        newPlayerLook: AvatarLook = .random,
         in context: ModelContext
     ) -> UserAccount {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -34,7 +36,7 @@ enum AccountStore {
         case .existing(let id):
             linkedID = id
         case .createNew:
-            let player = Player(name: trimmed, skills: .defaultForNewPlayer, photoData: photoData)
+            let player = Player(id: newPlayerID, name: trimmed, skills: .defaultForNewPlayer, photoData: photoData, avatarLook: newPlayerLook)
             context.insert(player)
             linkedID = player.id
         }

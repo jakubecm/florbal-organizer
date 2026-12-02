@@ -64,6 +64,15 @@ struct PlayerPersistenceTests {
         #expect(fetched[0].skills[.shooting] == 5)
         #expect(fetched[0].skills.total == 7)
         #expect(fetched[0].avatarSeed == player.id.uuidString)
+        #expect(fetched[0].avatarLook == .random)
+    }
+
+    @Test func avatarLookPersists() throws {
+        let container = AppSchema.makeContainer(inMemory: true)
+        container.mainContext.insert(Player(name: "Petra", avatarLook: .feminine))
+        try container.mainContext.save()
+        let fetched = try container.mainContext.fetch(FetchDescriptor<Player>())
+        #expect(fetched.first?.avatarLook == .feminine)
     }
 }
 

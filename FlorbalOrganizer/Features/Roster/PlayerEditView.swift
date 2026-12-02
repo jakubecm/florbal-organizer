@@ -17,6 +17,7 @@ struct PlayerEditView: View {
     @State private var draftID = UUID()
     @State private var avatarStyle: AvatarStyle = .defaultPlayer
     @State private var avatarSeed = ""
+    @State private var avatarLook: AvatarLook = .random
     @State private var didLoad = false
 
     private var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -34,6 +35,7 @@ struct PlayerEditView: View {
                                 photoData: photoData,
                                 style: avatarStyle,
                                 seed: avatarSeed,
+                                look: avatarLook,
                                 size: 96
                             )
                             HStack(spacing: 16) {
@@ -109,6 +111,12 @@ struct PlayerEditView: View {
 
     private var avatarSection: some View {
         Section {
+            Picker("Vzhled", selection: $avatarLook) {
+                ForEach([AvatarLook.masculine, .feminine, .random]) { look in
+                    Text(look.displayName).tag(look)
+                }
+            }
+            .pickerStyle(.segmented)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
                     ForEach(AvatarStyle.playerStyles) { style in
@@ -116,7 +124,7 @@ struct PlayerEditView: View {
                             avatarStyle = style
                         } label: {
                             VStack(spacing: 6) {
-                                AvatarView(name: trimmedName, colorSeed: player?.id ?? draftID, style: style, seed: avatarSeed, size: 56)
+                                AvatarView(name: trimmedName, colorSeed: player?.id ?? draftID, style: style, seed: avatarSeed, look: avatarLook, size: 56)
                                     .overlay {
                                         Circle().strokeBorder(Color.accentColor, lineWidth: style == avatarStyle ? 3 : 0)
                                     }
@@ -138,8 +146,16 @@ struct PlayerEditView: View {
         } header: {
             Text("Avatar")
         } footer: {
-            Text("Bez vlastní fotky se použije vygenerovaný avatar. Bez internetu se zobrazí iniciály.")
+            Text(avatarFooter)
         }
+    }
+
+    private var avatarFooter: String {
+        var text = "Bez vlastní fotky se použije vygenerovaný avatar. Bez internetu se zobrazí iniciály."
+        if avatarLook != .random, !avatarStyle.supportsLook {
+            text += " Styl \(avatarStyle.displayName) vzhled podle pohlaví nerozlišuje."
+        }
+        return text
     }
 
     private func binding(for skill: Skill) -> Binding<Int> {
@@ -160,6 +176,7 @@ struct PlayerEditView: View {
         photoData = player.photoData
         avatarStyle = player.avatar
         avatarSeed = player.avatarSeed
+        avatarLook = player.avatarLook
     }
 
     private func loadPhoto(from item: PhotosPickerItem?) async {
@@ -175,6 +192,7 @@ struct PlayerEditView: View {
             player.photoData = photoData
             player.avatar = avatarStyle
             player.avatarSeed = avatarSeed
+            player.avatarLook = avatarLook
         } else {
             let newPlayer = Player(
                 id: draftID,
@@ -183,7 +201,8 @@ struct PlayerEditView: View {
                 skills: skills,
                 photoData: photoData,
                 avatarStyle: avatarStyle.rawValue,
-                avatarSeed: avatarSeed
+                avatarSeed: avatarSeed,
+                avatarLook: avatarLook
             )
             modelContext.insert(newPlayer)
         }

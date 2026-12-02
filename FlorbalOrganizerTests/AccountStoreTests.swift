@@ -32,6 +32,18 @@ struct AccountStoreTests {
         #expect(players[0].name == "Eva")
         #expect(players[0].skills == .defaultForNewPlayer)
         #expect(account.linkedPlayerID == players[0].id)
+        #expect(players[0].avatarLook == .random)
+    }
+
+    @Test func createNewUsesChosenIDAndAvatarLook() throws {
+        let context = makeContext()
+        let id = UUID()
+        AccountStore.save(name: "Tomáš", photoData: nil, link: .createNew, newPlayerID: id, newPlayerLook: .masculine, in: context)
+
+        let player = try #require(try context.fetch(FetchDescriptor<Player>()).first)
+        #expect(player.id == id)
+        #expect(player.avatarSeed == id.uuidString)
+        #expect(player.avatarLook == .masculine)
     }
 
     @Test func savingAgainUpdatesExistingAccount() throws {

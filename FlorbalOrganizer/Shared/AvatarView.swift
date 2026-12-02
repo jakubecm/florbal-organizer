@@ -12,12 +12,13 @@ struct AvatarView: View {
     var photoData: Data?
     let style: AvatarStyle
     let seed: String
+    var look: AvatarLook = .random
     var size: CGFloat = 40
 
     @Environment(\.avatarProvider) private var provider
     @State private var generated: UIImage?
 
-    private var memoKey: String { "\(style.rawValue)|\(seed)" }
+    private var memoKey: String { AvatarCache.key(style: style, seed: seed, look: look) }
 
     /// Freshly loaded image, else one decoded earlier anywhere in the app (renders without waiting).
     private var image: UIImage? {
@@ -48,12 +49,12 @@ struct AvatarView: View {
         let key = memoKey
         generated = AvatarImageMemo.image(for: key)
         guard photoData == nil, generated == nil else { return }
-        if let cached = await provider.cachedAvatarPNG(style: style, seed: seed) {
+        if let cached = await provider.cachedAvatarPNG(style: style, seed: seed, look: look) {
             show(UIImage(data: cached), for: key, animated: false)
             return
         }
         // Offline or API failure: keep the initials fallback.
-        guard let data = try? await provider.avatarPNG(style: style, seed: seed) else { return }
+        guard let data = try? await provider.avatarPNG(style: style, seed: seed, look: look) else { return }
         show(UIImage(data: data), for: key, animated: true)
     }
 
@@ -92,6 +93,7 @@ extension AvatarView {
             photoData: player.photoData,
             style: player.avatar,
             seed: player.avatarSeed,
+            look: player.avatarLook,
             size: size
         )
     }

@@ -73,6 +73,11 @@ struct SampleDataLoaderTests {
         let scoredGoals = lines.values.reduce(0) { $0 + $1.goals }
         #expect(scoredGoals <= totalGoals && scoredGoals > 0)
         #expect(lines.values.contains { $0.games > 0 })
+
+        let players = try context.fetch(FetchDescriptor<Player>())
+        #expect(players.first { $0.name == "Eva Kličková" }?.avatarLook == .feminine)
+        #expect(players.first { $0.name == "Adam Rychlý" }?.avatarLook == .masculine)
+        #expect(players.allSatisfy { $0.avatarLook != .random })
     }
 
     @Test func loadingTwiceAddsSecondSet() throws {

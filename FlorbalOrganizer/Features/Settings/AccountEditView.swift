@@ -17,7 +17,14 @@ struct AccountEditView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Uložit") {
-                    AccountStore.save(name: draft.name, photoData: draft.photoData, link: draft.link, in: modelContext)
+                    AccountStore.save(
+                        name: draft.name,
+                        photoData: draft.photoData,
+                        link: draft.link,
+                        newPlayerID: draft.newPlayerID,
+                        newPlayerLook: draft.newPlayerLook,
+                        in: modelContext
+                    )
                     dismiss()
                 }
                 .disabled(!draft.isValid)

@@ -32,7 +32,14 @@ struct OnboardingView: View {
 
             Section {
                 Button {
-                    AccountStore.save(name: draft.name, photoData: draft.photoData, link: draft.link, in: modelContext)
+                    AccountStore.save(
+                        name: draft.name,
+                        photoData: draft.photoData,
+                        link: draft.link,
+                        newPlayerID: draft.newPlayerID,
+                        newPlayerLook: draft.newPlayerLook,
+                        in: modelContext
+                    )
                 } label: {
                     Text("Začít")
                         .font(.headline)
