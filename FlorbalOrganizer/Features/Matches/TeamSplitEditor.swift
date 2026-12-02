@@ -15,8 +15,8 @@ struct TeamSplitEditor: View {
                 StrengthComparisonView(
                     left: model.teams[0].strength,
                     right: model.teams[1].strength,
-                    leftColor: colors[0],
-                    rightColor: colors[1]
+                    leftColor: color(0),
+                    rightColor: color(1)
                 )
                 .padding(.vertical, 4)
             } header: {
@@ -64,7 +64,7 @@ struct TeamSplitEditor: View {
     private var warnings: [String] {
         var result: [String] = []
         for (index, team) in model.teams.enumerated() where team.goalie == nil && !team.members.isEmpty {
-            result.append("\(names[index]) nemá brankáře.")
+            result.append("\(name(index)) nemá brankáře.")
         }
         if model.teams.sizeSpread > 1 {
             result.append("Týmy se liší o \(model.teams.sizeSpread) hráče.")
@@ -72,17 +72,26 @@ struct TeamSplitEditor: View {
         return result
     }
 
+    /// Name and color lookups never trap: the parent may briefly pass fewer names than teams.
+    private func name(_ index: Int) -> String {
+        names.indices.contains(index) ? names[index] : "Tým \(index + 1)"
+    }
+
+    private func color(_ index: Int) -> Color {
+        colors.indices.contains(index) ? colors[index] : .secondary
+    }
+
     private func teamLabel(_ index: Int) -> some View {
         HStack(spacing: 6) {
-            Circle().fill(colors[index]).frame(width: 10, height: 10)
-            Text(names[index]).font(.subheadline.weight(.semibold)).textCase(nil)
+            Circle().fill(color(index)).frame(width: 10, height: 10)
+            Text(name(index)).font(.subheadline.weight(.semibold)).textCase(nil)
         }
     }
 
     private func playerRow(_ player: PlayerSnapshot, teamIndex: Int, isGoalie: Bool) -> some View {
         Menu {
             ForEach(model.teams.indices.filter { $0 != teamIndex }, id: \.self) { target in
-                Button("Přesunout do \(names[target])", systemImage: "arrow.left.arrow.right") {
+                Button("Přesunout do \(name(target))", systemImage: "arrow.left.arrow.right") {
                     withAnimation { model.move(player.id, to: target) }
                 }
             }

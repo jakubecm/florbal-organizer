@@ -80,10 +80,11 @@ struct TournamentSetupView: View {
                     }
                 }
 
+                // Sized by the model, not the stepper: they differ until the model is rebuilt.
                 TeamSplitEditor(
                     model: model,
-                    names: Array(names.prefix(teamCount)),
-                    colors: colorHexes.prefix(teamCount).map { Color(hex: $0) },
+                    names: Array(names.prefix(model.teamCount)),
+                    colors: colorHexes.prefix(model.teamCount).map { Color(hex: $0) },
                     playersByID: Dictionary(uniqueKeysWithValues: selectedPlayers.map { ($0.id, $0) })
                 )
             }
@@ -123,6 +124,13 @@ struct TournamentSetupView: View {
             .padding()
             .background(.bar)
         }
+        .onChange(of: teamCount) { _, newCount in
+            // Rebuild the model in the same update as the stepper change,
+            // so the editor never renders the old teams with the new team count.
+            if model.teamCount != newCount {
+                model = TeamSetupModel(players: selectedPlayers.map(\.snapshot), teamCount: newCount)
+            }
+        }
         .task(id: teamCount) {
             if model.teamCount != teamCount {
                 model = TeamSetupModel(players: selectedPlayers.map(\.snapshot), teamCount: teamCount)
@@ -136,8 +144,8 @@ struct TournamentSetupView: View {
     private func createTournament() {
         let teams = TournamentTeam.make(
             from: model.teams,
-            names: Array(names.prefix(teamCount)),
-            colorHexes: Array(colorHexes.prefix(teamCount))
+            names: Array(names.prefix(model.teamCount)),
+            colorHexes: Array(colorHexes.prefix(model.teamCount))
         )
         var rng = SystemRandomNumberGenerator()
         let tournament = TournamentProgress.create(
